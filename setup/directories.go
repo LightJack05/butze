@@ -4,22 +4,20 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 
 	"github.com/LightJack05/butze/config"
 )
 
 func EnsureDirs() error {
-	for _, dir := range []string{config.ImagesSubDir, config.ImageGenerationsSubDir, config.DisksSubDir} {
-		if err := ensureDirInHome(dir); err != nil {
+	for _, dir := range []string{config.ImagesDir, config.ImageGenerationsDir, config.DisksDir} {
+		if err := ensureDir(dir); err != nil {
 			return fmt.Errorf("creating required directories failed: %w", err)
 		}
 	}
 	return nil
 }
 
-func ensureDirInHome(path string) error {
-	path = filepath.Join(config.HomeDir, path)
+func ensureDir(path string) error {
 	file, err := os.Stat(path)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {

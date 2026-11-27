@@ -3,10 +3,16 @@ package config
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 )
 
 var (
-	HomeDir string
+	HomeDir             string
+	ConfigDir           string
+	DataDir             string
+	ImagesDir           string
+	ImageGenerationsDir string
+	DisksDir            string
 )
 
 func Setup() {
@@ -24,4 +30,9 @@ func Setup() {
 	}
 
 	HomeDir = homeEnv
+	DataDir = filepath.Join(HomeDir, butzeDataDir)
+	ConfigDir = filepath.Join(HomeDir, butzeConfigDir)
+	ImagesDir = filepath.Join(HomeDir, imagesSubDir)
+	ImageGenerationsDir = filepath.Join(HomeDir, imageGenerationsSubDir)
+	DisksDir = filepath.Join(HomeDir, disksSubDir)
 }
