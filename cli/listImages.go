@@ -15,7 +15,7 @@ func (c *ListImagesCmd) Run() error {
 	if err != nil {
 		return fmt.Errorf("unable to list images: %w", err)
 	}
-	for image := range images {
+	for _, image := range images {
 		fmt.Fprintln(writer, image)
 	}
 
