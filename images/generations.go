@@ -1,0 +1,49 @@
+package images
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+
+	"github.com/LightJack05/butze/config"
+)
+
+func ListGenerations(image string) ([]string, error) {
+	imageGenerationsDirPath := filepath.Join(config.ImageGenerationsDir, image)
+	imageGenerationsDirEntries, err := os.ReadDir(imageGenerationsDirPath)
+	if err != nil {
+		return nil, fmt.Errorf("cannot read image generations dir: %w", err)
+	}
+
+	generations := make([]string, 0)
+
+	for _, dirEntry := range imageGenerationsDirEntries {
+		if dirEntry.IsDir() {
+			generationPath := filepath.Join(imageGenerationsDirPath, dirEntry.Name())
+			ok, err := isValidGeneration(generationPath)
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "WARNING: Ignoring image generation %s/%s due to error: %v.\n", image, dirEntry.Name(), err)
+				continue
+			}
+			if !ok {
+				fmt.Fprintf(os.Stderr, "WARNING: Ignoring image generation %s/%s because it appears invalid (does it have a nixos.qcow2?).\n", image, dirEntry.Name())
+				continue
+			}
+			generations = append(generations, dirEntry.Name())
+		}
+	}
+	return generations, nil
+}
+
+func isValidGeneration(path string) (bool, error) {
+	imageDirEntries, err := os.ReadDir(path)
+	if err != nil {
+		return false, fmt.Errorf("reading directory failed: %w", err)
+	}
+	for _, dirEntry := range imageDirEntries {
+		if dirEntry.Name() == config.DiskBaseFileName {
+			return true, nil
+		}
+	}
+	return false, nil
+}

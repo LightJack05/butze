@@ -51,14 +51,11 @@ type ListImagesCmd struct {
 }
 
 type ImageGenerationsCmd struct {
-}
-
-func (c *ImageGenerationsCmd) Run() error {
-	panic("not implemented")
+	Image string `arg:"" help:"The image to list generations for."`
 }
 
 type UpdateImageCmd struct {
-	Quiet bool `short:"q" help:"only output the final generation into stdout"`
+	Quiet bool   `short:"q" help:"only output the final generation into stdout"`
 	Image string `arg:"" help:"the image to build"`
 }
 
