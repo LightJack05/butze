@@ -8,8 +8,8 @@ type CLI struct {
 	Rebase                RebaseCmd                `cmd:"" help:"Rebase a machine onto a new base image."`
 	Start                 StartCmd                 `cmd:"" help:"Start a machine that is currently shut down."`
 	Stop                  StopCmd                  `cmd:"" help:"Stop a machine that is currently running."`
-	ListImages            ListImagesCmd            `cmd:"" help:"List images found in .config/butze/images/ ."`
-	ImageGenerations      ImageGenerationsCmd      `cmd:"" help:"List generations for an image found in .local/share/butze/<image>/ ."`
+	ListImages            ListImagesCmd            `cmd:"" help:"List image configurations found."`
+	ImageGenerations      ImageGenerationsCmd      `cmd:"" help:"List generations for an image found."`
 	UpdateImage           UpdateImageCmd           `cmd:"" help:"Update an image and create a new generation."`
 	DeleteImageGeneration DeleteImageGenerationCmd `cmd:"" help:"Deletes a generation of an image."`
 }
