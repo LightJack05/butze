@@ -16,11 +16,6 @@ const (
 	disksSubDir            = "disks/"
 )
 
-const (
-	DiskOverlayName = "overlay.qcow2"
-	DiskDataName    = "data.qcow2"
-)
-
 var (
 	HomeDir             string
 	ConfigDir           string
@@ -30,7 +25,25 @@ var (
 	DisksDir            string
 )
 
+// Base filename of the config file, e.g. "config.yaml"
+const configFileName = "config.yaml"
+
+// Absolute path to the config file
+var configFilePath string
+
+var CurrentConfig *Config
+
+const (
+	DiskOverlayName = "overlay.qcow2"
+	DiskDataName    = "data.qcow2"
+)
+
 func Setup() {
+	setupDirs()
+	loadOrCreateConfig()
+}
+
+func setupDirs() {
 	var err error
 	HomeDir, err = os.UserHomeDir()
 	if err != nil {
@@ -52,6 +65,7 @@ func Setup() {
 	ImagesDir = filepath.Join(ConfigDir, imagesSubDir)
 	ImageGenerationsDir = filepath.Join(DataDir, imageGenerationsSubDir)
 	DisksDir = filepath.Join(DataDir, disksSubDir)
+	configFilePath = filepath.Join(ConfigDir, configFileName)
 }
 
 func userDataDir(home string) (string, error) {
