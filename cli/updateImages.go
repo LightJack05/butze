@@ -2,27 +2,30 @@ package cli
 
 import (
 	"fmt"
+	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"time"
 
 	"github.com/LightJack05/butze/config"
 	"github.com/LightJack05/butze/images"
+	"github.com/LightJack05/butze/util"
 )
 
 const (
 	containerToolBuildCommand = `
-%s run --rm -it \
+%s run --rm \
     --device /dev/kvm \
     -e NIX_CONFIG="experimental-features = nix-command flakes 
 extra-system-features = kvm" \
     -v '%s':/src \
     -v '%s':/out \
     nixos/nix:latest \
-    sh -c \"cd /tmp && nix build '/src#nixosConfigurations.devbox.config.system.build.images.qemu-efi' && cp -rL --no-preserve=mode result/*.qcow2 /out/nixos.qcow2\"
+    sh -c "cd /tmp && nix build '/src#nixosConfigurations.butze.config.system.build.images.qemu-efi' && cp -rL --no-preserve=mode result/*.qcow2 /out/nixos.qcow2"
 	`
 	plainBuildCommand = `
-    cd /tmp && nix build '%s#nixosConfigurations.devbox.config.system.build.images.qemu-efi' && cp -rL --no-preserve=mode result/*.qcow2 %s/nixos.qcow2
+    cd /tmp && nix build '%s#nixosConfigurations.butze.config.system.build.images.qemu-efi' && cp -rL --no-preserve=mode result/*.qcow2 %s/nixos.qcow2
 	`
 )
 
@@ -39,10 +42,22 @@ func (c *UpdateImageCmd) Run() error {
 	if !exists {
 		return fmt.Errorf("failed to build image: %s not found in images.", c.Image)
 	}
-	command := constructBuildCommand(getImagePath(c.Image), getImageDestination(c.Image))
+	timestamp := getImageTimestamp()
+	imageSource := getImagePath(c.Image)
+	imageDestination := getImageDestination(c.Image, timestamp)
+	if err := util.EnsureDir(imageDestination); err != nil {
+		return fmt.Errorf("failed to build image: %w", err)
+	}
+	command := constructBuildCommand(imageSource, imageDestination)
+
+	util.PrintIfNotQuiet(c.Quiet, os.Stderr, "Deriving image %s into generation timestamp %s...\n", c.Image, timestamp)
+
 	if err := runBuildCommand(command); err != nil {
 		return fmt.Errorf("unable to build image %s: %w", c.Image, err)
 	}
+	util.PrintIfNotQuiet(c.Quiet, os.Stderr, "Derived image %s into generation timestamp %s.\n", c.Image, timestamp)
+	// Print the generation so another program can use it.
+	fmt.Printf("%s\n", timestamp)
 	return nil
 }
 
@@ -58,11 +73,13 @@ func getImagePath(imageName string) string {
 	return filepath.Join(config.ImagesDir, imageName)
 }
 
-func getImageDestination(imageName string) string {
-	now := time.Now()
-	timestampString := fmt.Sprintf("%019d", now.Unix())
+func getImageTimestamp() string {
+	return fmt.Sprintf("%019d", time.Now().Unix())
+}
+
+func getImageDestination(imageName, timestamp string) string {
 	// write into $IMAGEDIR/$IMAGE/timestamp/
-	return filepath.Join(config.ImageGenerationsDir, imageName, timestampString)
+	return filepath.Join(config.ImageGenerationsDir, imageName, timestamp)
 }
 
 func constructBuildCommand(imagePath, destinationPath string) string {
@@ -86,7 +103,15 @@ plain:
 }
 
 func runBuildCommand(command string) error {
-	fmt.Println("Running:")
-	fmt.Println(command)
+	cmd := exec.Command("sh", "-c", command)
+	cmd.Stderr = os.Stderr
+	cmd.Stdout = os.Stdout
+	err := cmd.Run()
+	if err != nil {
+		return fmt.Errorf("image derivation build process failed: %w", err)
+	}
+	if cmd.ProcessState.ExitCode() != 0 {
+		return fmt.Errorf("build process exited with non-zero exit code (see output above for details).")
+	}
 	return nil
 }

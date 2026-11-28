@@ -58,6 +58,7 @@ func (c *ImageGenerationsCmd) Run() error {
 }
 
 type UpdateImageCmd struct {
+	Quiet bool `short:"q" help:"only output the final generation into stdout"`
 	Image string `arg:"" help:"the image to build"`
 }
 
