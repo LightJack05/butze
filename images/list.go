@@ -1,30 +1,27 @@
-package commands
+package images
 
 import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"text/tabwriter"
 
 	"github.com/LightJack05/butze/config"
 )
 
-func ListImages() error {
+func List() ([]string, error) {
+	var validImages []string
 	dirEntries, err := os.ReadDir(config.ImagesDir)
 	if err != nil {
-		return fmt.Errorf("failed to list images: %w", err)
+		return []string{}, fmt.Errorf("failed to list images: %w", err)
 	}
 
-	writer := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(writer, "IMAGE")
 	for _, dirEntry := range dirEntries {
 		if isValidImage(dirEntry) {
-			fmt.Fprintln(writer, dirEntry.Name())
+			validImages = append(validImages, dirEntry.Name())
 		}
 	}
 
-	writer.Flush()
-	return nil
+	return validImages, nil
 }
 
 func isValidImage(dirEntry os.DirEntry) bool {

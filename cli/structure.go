@@ -1,7 +1,5 @@
 package cli
 
-import "github.com/LightJack05/butze/cli/commands"
-
 type CLI struct {
 	Create                CreateCmd                `cmd:"" help:"Create a new machine."`
 	Delete                DeleteCmd                `cmd:"" help:"Delete a machine."`
@@ -52,10 +50,6 @@ func (c *StopCmd) Run() error {
 type ListImagesCmd struct {
 }
 
-func (c *ListImagesCmd) Run() error {
-	return commands.ListImages()
-}
-
 type ImageGenerationsCmd struct {
 }
 
@@ -64,10 +58,7 @@ func (c *ImageGenerationsCmd) Run() error {
 }
 
 type UpdateImageCmd struct {
-}
-
-func (c *UpdateImageCmd) Run() error {
-	panic("not implemented")
+	Image string `arg:"" help:"the image to build"`
 }
 
 type DeleteImageGenerationCmd struct {
