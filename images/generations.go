@@ -9,6 +9,9 @@ import (
 )
 
 func ListGenerations(image string) ([]string, error) {
+	if err := ValidateImageName(image); err != nil {
+		return nil, fmt.Errorf("invalid image name: %s: %w", image, err)
+	}
 	imageGenerationsDirPath := filepath.Join(config.ImageGenerationsDir, image)
 	imageGenerationsDirEntries, err := os.ReadDir(imageGenerationsDirPath)
 	if err != nil {

@@ -25,14 +25,19 @@ func List() ([]string, error) {
 }
 
 func isValidImage(dirEntry os.DirEntry) bool {
+	if err := ValidateImageName(dirEntry.Name()); err != nil {
+		// %q so a hostile name can't inject terminal escape sequences.
+		fmt.Fprintf(os.Stderr, "WARNING: %q in %s is not a valid image name: %s - ignoring\n", dirEntry.Name(), config.ImagesDir, err)
+		return false
+	}
 	if !dirEntry.IsDir() {
-		fmt.Fprintf(os.Stderr, "WARNING: %s in %s is not a directory - ignoring\n", dirEntry.Name(), config.ImagesDir)
+		fmt.Fprintf(os.Stderr, "WARNING: %q in %s is not a directory - ignoring\n", dirEntry.Name(), config.ImagesDir)
 		return false
 	}
 	imageDir := filepath.Join(config.ImagesDir, dirEntry.Name())
 	dirEntries, err := os.ReadDir(imageDir)
 	if err != nil {
-		panic(fmt.Errorf("failed to read directory %s: %w", imageDir, err))
+		panic(fmt.Errorf("failed to read directory %q: %w", imageDir, err))
 	}
 	for _, entry := range dirEntries {
 		if entry.Name() == "flake.nix" {
@@ -40,6 +45,6 @@ func isValidImage(dirEntry os.DirEntry) bool {
 		}
 	}
 
-	fmt.Fprintf(os.Stderr, "WARNING: %s in %s does not contain a flake.nix file - ignoring\n", dirEntry.Name(), config.ImagesDir)
+	fmt.Fprintf(os.Stderr, "WARNING: %q in %s does not contain a flake.nix file - ignoring\n", dirEntry.Name(), config.ImagesDir)
 	return false
 }
