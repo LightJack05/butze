@@ -10,7 +10,7 @@ import (
 	"github.com/LightJack05/butze/images"
 )
 
-func (c *ImageGenerationsCmd) Run() error {
+func (c *GenerationsListCmd) Run() error {
 	w := tabwriter.NewWriter(os.Stdout, 2, 0, 2, ' ', 0)
 	fmt.Fprintln(w, "GENERATION\tBUILT ON")
 

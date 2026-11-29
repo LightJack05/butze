@@ -8,7 +8,7 @@ import (
 	"github.com/LightJack05/butze/images"
 )
 
-func (c *ListImagesCmd) Run() error {
+func (c *ImageListCmd) Run() error {
 	writer := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
 	fmt.Fprintln(writer, "IMAGE")
 	images, err := images.List()

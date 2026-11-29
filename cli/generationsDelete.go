@@ -8,7 +8,7 @@ import (
 	"github.com/LightJack05/butze/util"
 )
 
-func (c *DeleteImageGenerationCmd) Validate() error {
+func (c *GenerationsDeleteCmd) Validate() error {
 	switch {
 	case c.All && c.Generation != "":
 		return errors.New("--all cannot be combined with a generation name.")
@@ -18,7 +18,7 @@ func (c *DeleteImageGenerationCmd) Validate() error {
 	return nil
 }
 
-func (c *DeleteImageGenerationCmd) Run() error {
+func (c *GenerationsDeleteCmd) Run() error {
 	if c.All {
 		if err := deleteAllGenerations(c); err != nil {
 			return fmt.Errorf("failed to delete generations: %w", err)
@@ -39,7 +39,7 @@ func (c *DeleteImageGenerationCmd) Run() error {
 	return nil
 }
 
-func deleteAllGenerations(c *DeleteImageGenerationCmd) error {
+func deleteAllGenerations(c *GenerationsDeleteCmd) error {
 	if !c.NoConfirm {
 		if !util.IsUserYesNo("Are you sure you want to delete ALL generations for image %q? [Y/n] ", c.Image) {
 			fmt.Println("Aborted.")
