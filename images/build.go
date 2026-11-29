@@ -106,7 +106,7 @@ plain:
 		return nil, fmt.Errorf("failed to create temporary directory for build: %w", err)
 	}
 	cmd := exec.Command("sh", "-c", plainBuildScript, "butze-build", imagePath, destinationPath)
-	cmd.Env = append(cmd.Env, "tmp="+tmp)
+	cmd.Env = append(os.Environ(), "tmp="+tmp)
 	return cmd, nil
 }
 
