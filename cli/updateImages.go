@@ -14,19 +14,20 @@ import (
 )
 
 const (
-	containerToolBuildCommand = `
-%s run --rm \
-    --device /dev/kvm \
-    -e NIX_CONFIG="experimental-features = nix-command flakes 
-extra-system-features = kvm" \
-    -v '%s':/src \
-    -v '%s':/out \
-    nixos/nix:latest \
-    sh -c "cd /tmp && nix build '/src#nixosConfigurations.butze.config.system.build.images.qemu-efi' && cp -rL --no-preserve=mode result/*.qcow2 /out/nixos.qcow2"
-	`
-	plainBuildCommand = `
-    cd /tmp && nix build '%s#nixosConfigurations.butze.config.system.build.images.qemu-efi' && cp -rL --no-preserve=mode result/*.qcow2 %s/nixos.qcow2
-	`
+	nixosImage = "nixos/nix:latest"
+	// Runs inside the container. It only references the fixed mount points
+	// /src and /out, never host paths, so no untrusted data reaches the shell.
+	containerBuildScript = `cd /tmp && nix build '/src#nixosConfigurations.butze.config.system.build.images.qemu-efi' && cp -rL --no-preserve=mode result/*.qcow2 /out/nixos.qcow2`
+	containerNixConfig   = "NIX_CONFIG=experimental-features = nix-command flakes\nextra-system-features = kvm"
+
+	// Constant script for host builds. The image source and destination are
+	// passed as positional parameters ($1, $2) and only ever expanded inside
+	// double quotes, so the shell never parses them as code. The out-link goes
+	// into a private temp dir instead of the shared /tmp/result.
+	plainBuildScript = `tmp="$(mktemp -d)" || exit 1
+trap 'rm -rf "$tmp"' EXIT
+nix build "$1#nixosConfigurations.butze.config.system.build.images.qemu-efi" --out-link "$tmp/result" &&
+cp -rL --no-preserve=mode "$tmp"/result/*.qcow2 "$2/nixos.qcow2"`
 )
 
 const (
@@ -82,7 +83,7 @@ func getImageDestination(imageName, timestamp string) string {
 	return filepath.Join(config.ImageGenerationsDir, imageName, timestamp)
 }
 
-func constructBuildCommand(imagePath, destinationPath string) string {
+func constructBuildCommand(imagePath, destinationPath string) *exec.Cmd {
 	var containerTool string
 	switch config.CurrentConfig.BuilderMode {
 	case config.BuilderModeDocker:
@@ -97,13 +98,20 @@ func constructBuildCommand(imagePath, destinationPath string) string {
 		panic("unable to construct build command: unknown mode?!")
 	}
 container:
-	return fmt.Sprintf(containerToolBuildCommand, containerTool, imagePath, destinationPath)
+	return exec.Command(containerTool, "run", "--rm",
+		"--device", "/dev/kvm",
+		"-e", containerNixConfig,
+		"-v", imagePath+":/src",
+		"-v", destinationPath+":/out",
+		nixosImage,
+		"sh", "-c", containerBuildScript,
+	)
 plain:
-	return fmt.Sprintf(plainBuildCommand, imagePath, destinationPath)
+	// The argument after the script becomes $0; the paths become $1 and $2.
+	return exec.Command("sh", "-c", plainBuildScript, "butze-build", imagePath, destinationPath)
 }
 
-func runBuildCommand(command string) error {
-	cmd := exec.Command("sh", "-c", command)
+func runBuildCommand(cmd *exec.Cmd) error {
 	cmd.Stderr = os.Stderr
 	cmd.Stdout = os.Stdout
 	err := cmd.Run()
