@@ -1,78 +1,80 @@
 package cli
 
-import "github.com/LightJack05/butze/cli/commands"
-
 type CLI struct {
-	Create                CreateCmd                `cmd:"" help:"Create a new machine."`
-	Delete                DeleteCmd                `cmd:"" help:"Delete a machine."`
-	Rebase                RebaseCmd                `cmd:"" help:"Rebase a machine onto a new base image."`
-	Start                 StartCmd                 `cmd:"" help:"Start a machine that is currently shut down."`
-	Stop                  StopCmd                  `cmd:"" help:"Stop a machine that is currently running."`
-	ListImages            ListImagesCmd            `cmd:"" help:"List image configurations found."`
-	ImageGenerations      ImageGenerationsCmd      `cmd:"" help:"List generations for an image found."`
-	UpdateImage           UpdateImageCmd           `cmd:"" help:"Update an image and create a new generation."`
-	DeleteImageGeneration DeleteImageGenerationCmd `cmd:"" help:"Deletes a generation of an image."`
+	Machine    MachineCmd     `cmd:"" aliases:"machines" help:"Manage machines."`
+	Image      ImageCmd       `cmd:"" aliases:"images" help:"Manage image configurations."`
+	Generation GenerationsCmd `cmd:"" aliases:"gen,generations" help:"Manage image generations."`
 }
 
-type CreateCmd struct {
+type MachineCmd struct {
+	Create MachineCreateCmd `cmd:"" help:"Create a new machine."`
+	Delete MachineDeleteCmd `cmd:"" help:"Delete a machine."`
+	Rebase MachineRebaseCmd `cmd:"" help:"Rebase a machine onto a new base image."`
+	Start  MachineStartCmd  `cmd:"" help:"Start a machine that is currently shut down."`
+	Stop   MachineStopCmd   `cmd:"" help:"Stop a machine that is currently running."`
 }
 
-func (c *CreateCmd) Run() error {
+type ImageCmd struct {
+	List  ImageListCmd   `cmd:"" help:"List image configurations found."`
+	Build ImageUpdateCmd `cmd:"" help:"Update an image and create a new generation."`
+}
+
+type GenerationsCmd struct {
+	List   GenerationsListCmd   `cmd:"" help:"List generations for an image found."`
+	Delete GenerationsDeleteCmd `cmd:"" help:"Deletes a generation of an image."`
+}
+
+type MachineCreateCmd struct {
+}
+
+func (c *MachineCreateCmd) Run() error {
 	panic("not implemented")
 }
 
-type DeleteCmd struct {
+type MachineDeleteCmd struct {
 }
 
-func (c *DeleteCmd) Run() error {
+func (c *MachineDeleteCmd) Run() error {
 	panic("not implemented")
 }
 
-type RebaseCmd struct {
+type MachineRebaseCmd struct {
 }
 
-func (c *RebaseCmd) Run() error {
+func (c *MachineRebaseCmd) Run() error {
 	panic("not implemented")
 }
 
-type StartCmd struct {
+type MachineStartCmd struct {
 }
 
-func (c *StartCmd) Run() error {
+func (c *MachineStartCmd) Run() error {
 	panic("not implemented")
 }
 
-type StopCmd struct {
+type MachineStopCmd struct {
 }
 
-func (c *StopCmd) Run() error {
+func (c *MachineStopCmd) Run() error {
 	panic("not implemented")
 }
 
-type ListImagesCmd struct {
+type ImageListCmd struct {
 }
 
-func (c *ListImagesCmd) Run() error {
-	return commands.ListImages()
+type GenerationsListCmd struct {
+	Image string `arg:"" help:"The image to list generations for."`
 }
 
-type ImageGenerationsCmd struct {
+type ImageUpdateCmd struct {
+	Quiet bool   `short:"q" help:"only output the final generation into stdout"`
+	Image string `arg:"" help:"the image to build"`
 }
 
-func (c *ImageGenerationsCmd) Run() error {
-	panic("not implemented")
-}
-
-type UpdateImageCmd struct {
-}
-
-func (c *UpdateImageCmd) Run() error {
-	panic("not implemented")
-}
-
-type DeleteImageGenerationCmd struct {
-}
-
-func (c *DeleteImageGenerationCmd) Run() error {
-	panic("not implemented")
+type GenerationsDeleteCmd struct {
+	NoConfirm  bool   `help:"Do not ask for confirmation before deleting the generation."`
+	All        bool   `help:"Delete all generations for this image."`
+	Unused     bool   `help:"Currently not implemented. RESERVED: Will delete all unused generations of this image."`
+	Image      string `arg:"" help:"The image to delete a generation for."`
+	Generation string `arg:"" optional:"" help:"The generation to delete."`
 }

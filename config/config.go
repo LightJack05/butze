@@ -34,8 +34,9 @@ var configFilePath string
 var CurrentConfig *Config
 
 const (
-	DiskOverlayName = "overlay.qcow2"
-	DiskDataName    = "data.qcow2"
+	DiskOverlayName  = "overlay.qcow2"
+	DiskDataName     = "data.qcow2"
+	DiskBaseFileName = "nixos.qcow2"
 )
 
 func Setup() {
