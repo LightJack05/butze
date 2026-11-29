@@ -6,7 +6,13 @@ const (
 	DomainTypeQEMU = "qemu"
 )
 
+const (
+	MountProviderVirtiofs = "virtiofs"
+	MountProvider9p       = "9p"
+)
+
 type DomainType string
+type MountProvider string
 
 type MachineConfig struct {
 	DomainType        DomainType
@@ -17,6 +23,7 @@ type MachineConfig struct {
 	OverlayDiskPath   string
 	DataDiskPath      string
 	GuestAgentEnabled bool
+	MountProvider     MountProvider
 	DirMounts         []VMDirectoryMount
 	BindMounts        []VMBindMount
 }
