@@ -60,8 +60,10 @@ type UpdateImageCmd struct {
 }
 
 type DeleteImageGenerationCmd struct {
+	NoConfirm  bool   `help:"Do not ask for confirmation before deleting the generation."`
+	All        bool   `help:"Delete all generations for this image."`
+	Unused     bool   `help:"Currently not implemented. RESERVED: Will delete all unused generations of this image."`
+	Image      string `arg:"" help:"The image to delete a generation for."`
+	Generation string `arg:"" optional:"" help:"The generation to delete."`
 }
 
-func (c *DeleteImageGenerationCmd) Run() error {
-	panic("not implemented")
-}
