@@ -1,12 +1,12 @@
-<domain type='{{ }}'>
-  <name>$VM_NAME</name>
-  <memory unit='GiB'>$VM_MEMORY</memory>
-  <currentMemory unit='GiB'>$VM_MEMORY</currentMemory>
+<domain type='{{ .DomainType }}'>
+  <name>{{ .Name }}</name>
+  <memory unit='MiB'>{{ .MemoryMB }}</memory>
+  <currentMemory unit='GiB'>{{ .MemoryMB }}</currentMemory>
 
-  <vcpu placement='static'>$(nproc)</vcpu>
+  <vcpu placement='static'>{{ .CPUCores }}</vcpu>
 
   <os firmware='efi'>
-    <type arch='x86_64' machine='q35'>hvm</type>
+    <type arch='{{ .CPUArchitecture }}' machine='q35'>hvm</type>
     <loader secure='no'/>
     <boot dev='hd'/>
   </os>
@@ -20,10 +20,6 @@
   </features>
 
   <clock offset='utc'/>
-  <!-- <on_poweroff>destroy</on_poweroff> -->
-  <!-- <on_reboot>restart</on_reboot> -->
-  <!-- <on_crash>destroy</on_crash> -->
-
   <!-- REQUIRED by virtiofs: shared, file-backed guest RAM (memfd, no root) -->
   <memoryBacking>
     <source type='memfd'/>
@@ -33,26 +29,23 @@
   <devices>
     <disk type='file' device='disk'>
       <driver name='qemu' type='qcow2' discard='unmap'/>
-      <source file='$(pwd)/overlays/vm1.qcow2'/>
+      <source file='{{ .OverlayDiskPath }}'/>
       <backingStore type='file'>
         <format type='qcow2'/>
-        <source file='$(pwd)/out/nixos.qcow2'/>
+        <source file='{{ .BackingDiskPath }}'/>
       </backingStore>
       <target dev='vda' bus='virtio'/>
     </disk>
 
-    <!-- virtiofs share. 'target dir' is a MOUNT TAG, not a host path. -->
-    <filesystem type='mount' accessmode='passthrough'>
-      <driver type='virtiofs'/>
-      <source dir='$(pwd)/cloud-configs/$VM_NAME/'/>
-      <target dir='cloudinit'/>
-      <readonly/>
-    </filesystem>
+    <disk type='file' device='disk'>
+      <driver name='qemu' type='qcow2' discard='unmap'/>
+      <source file='{{ .DataDiskPath }}'/>
+      <target dev='vdb' bus='virtio'/>
+    </disk>
 
     <!-- Attach to the system default network's bridge via qemu-bridge-helper -->
-    <interface type='bridge'>
-      <source bridge='virbr0'/>
-      <model type='virtio'/>
+    <interface type="user">
+      <model type="e1000"/>
     </interface>
 
     <!-- Balloon + free page reporting: only consume RAM actually touched -->

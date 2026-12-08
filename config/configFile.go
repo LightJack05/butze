@@ -1,7 +1,5 @@
 package config
 
-import "github.com/LightJack05/butze/machine"
-
 type BuilderMode string
 
 const (
@@ -20,13 +18,13 @@ type Config struct {
 }
 
 type VMDefaults struct {
-	DomainType        machine.DomainType `yaml:"domain_type"`
-	CPUCores          int64              `yaml:"cpu_cores"`
-	MemoryMB          int64              `yaml:"memory_mb"`
-	NestedVirtEnabled bool               `yaml:"nested_virt_enabled"`
-	GuestAgentEnabled bool               `yaml:"guest_agent_enabled"`
-	DirMounts         []string           `yaml:"dir_mounts"`
-	BindMounts        []string           `yaml:"bind_mounts"`
+	DomainType        string   `yaml:"domain_type"`
+	CPUCores          int64    `yaml:"cpu_cores"`
+	MemoryMB          int64    `yaml:"memory_mb"`
+	NestedVirtEnabled bool     `yaml:"nested_virt_enabled"`
+	GuestAgentEnabled bool     `yaml:"guest_agent_enabled"`
+	DirMounts         []string `yaml:"dir_mounts"`
+	BindMounts        []string `yaml:"bind_mounts"`
 }
 
 func NewConfig() *Config {

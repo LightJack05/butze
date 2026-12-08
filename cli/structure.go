@@ -1,5 +1,7 @@
 package cli
 
+import "github.com/LightJack05/butze/machine"
+
 type CLI struct {
 	Machine    MachineCmd     `cmd:"" aliases:"machines" help:"Manage machines."`
 	Image      ImageCmd       `cmd:"" aliases:"images" help:"Manage image configurations."`
@@ -28,7 +30,7 @@ type MachineCreateCmd struct {
 }
 
 func (c *MachineCreateCmd) Run() error {
-	panic("not implemented")
+	return machine.Create()
 }
 
 type MachineDeleteCmd struct {

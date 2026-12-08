@@ -1,6 +1,7 @@
 package config
 
 import (
+	_ "embed"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -24,6 +25,9 @@ var (
 	ImageGenerationsDir string
 	DisksDir            string
 )
+
+//go:embed libvirt-linux.xml.gotmpl
+var MachineTemplate string
 
 // Base filename of the config file, e.g. "config.yaml"
 const configFileName = "config.yaml"

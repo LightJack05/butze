@@ -11,10 +11,18 @@ const (
 	MountProvider9p       = "9p"
 )
 
+const (
+	CPUArchitectureARM = "arm64"
+	CPUArchitectureX86 = "x86_64"
+)
+
 type DomainType string
 type MountProvider string
+type CPUArchitecture string
 
 type MachineConfig struct {
+	Name              string
+	CPUArchitecture   CPUArchitecture
 	DomainType        DomainType
 	MemoryMB          int64
 	CPUCores          int64
