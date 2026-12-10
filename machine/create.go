@@ -2,28 +2,15 @@ package machine
 
 import (
 	"fmt"
+	"os"
 	"strings"
 	"text/template"
 
 	"github.com/LightJack05/butze/config"
+	"github.com/LightJack05/butze/virsh"
 )
 
-func Create() error {
-	machine := &MachineConfig{
-		DomainType:        DomainTypeKVM,
-		Name:              "butze2",
-		MemoryMB:          512,
-		CPUCores:          8,
-		NestedVirtEnabled: true,
-		BackingDiskPath:   "/home/LightJack05/.local/share/butze/imageGenerations/minimal/0000000001796759282/nixos.qcow2",
-		OverlayDiskPath:   "/tmp/overlay2.qcow2",
-		DataDiskPath:      "/tmp/data2.qcow2",
-		GuestAgentEnabled: true,
-		MountProvider:     MountProviderVirtiofs,
-		DirMounts:         []VMDirectoryMount{},
-		BindMounts:        []VMBindMount{},
-	}
-
+func Create(machine *MachineConfig) error {
 	tmpl, err := template.New("vmlibvirt").Parse(config.MachineTemplate)
 	if err != nil {
 		return fmt.Errorf("unable to parse template: %w", err)
@@ -31,7 +18,21 @@ func Create() error {
 
 	sb := &strings.Builder{}
 	err = tmpl.Execute(sb, machine)
-	fmt.Println(sb.String())
+
+	machineXML := sb.String()
+
+	cmd := virsh.NewVirshCmd("-q", "define", "/dev/stdin")
+	xmlReader := strings.NewReader(machineXML)
+	cmd.Stdin = xmlReader
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+
+	err = cmd.Run()
+	if err != nil {
+		return fmt.Errorf("failed to define VM with virsh: %w", err)
+	}
+
+	fmt.Printf("Created new VM %q.\n", machine.Name)
 
 	return nil
 }

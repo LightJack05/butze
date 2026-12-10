@@ -1,7 +1,5 @@
 package cli
 
-import "github.com/LightJack05/butze/machine"
-
 type CLI struct {
 	Machine    MachineCmd     `cmd:"" aliases:"machines" help:"Manage machines."`
 	Image      ImageCmd       `cmd:"" aliases:"images" help:"Manage image configurations."`
@@ -27,10 +25,14 @@ type GenerationsCmd struct {
 }
 
 type MachineCreateCmd struct {
-}
-
-func (c *MachineCreateCmd) Run() error {
-	return machine.Create()
+	Names         []string `arg:"" name:"name" help:"Name of the machine(s) to create."`
+	Image         string   `help:"Image to use for the machine (default: 'default')."`
+	Generation    string   `help:"Generation to use (default: <latest>)."`
+	Hypervisor    string   `help:"Hypervisor to use, one of: 'kvm' (linux), 'hvf' (macos)."`
+	MountProvider string   `help:"Mount provider to use, one of: '9p' (macos, legacy linux), 'virtiofs' (linux)."`
+	MemoryMB      int      `help:"MB of RAM to assign to the VM (default: 2048)"`
+	Cores         int      `help:"Number of CPU Cores to assign to the VM (default: 2)"`
+	NoGuestAgent  bool     `name:"no-guest-agent" help:"Disable the guest agent for the VM."`
 }
 
 type MachineDeleteCmd struct {

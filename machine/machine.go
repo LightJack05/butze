@@ -26,7 +26,6 @@ type MachineConfig struct {
 	DomainType        DomainType
 	MemoryMB          int64
 	CPUCores          int64
-	NestedVirtEnabled bool
 	BackingDiskPath   string
 	OverlayDiskPath   string
 	DataDiskPath      string

@@ -1,15 +1,31 @@
-package images
+package generation
 
 import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 
 	"github.com/LightJack05/butze/config"
+	"github.com/LightJack05/butze/images"
 )
 
-func ListGenerations(image string) ([]string, error) {
-	if err := ValidateImageName(image); err != nil {
+func Latest(image string) (string, error) {
+	generations, err := List(image)
+	if err != nil {
+		return "", fmt.Errorf("could not list generations for image %q: %w", image, err)
+	}
+	if len(generations) < 1 {
+		return "", fmt.Errorf("%q: %w", image, noGenerationsError)
+	}
+	sort.Slice(generations, func(i, j int) bool {
+		return i < j
+	})
+	return generations[len(generations)-1], nil
+}
+
+func List(image string) ([]string, error) {
+	if err := images.ValidateImageName(image); err != nil {
 		return nil, fmt.Errorf("invalid image name: %q: %w", image, err)
 	}
 	imageGenerationsDirPath := filepath.Join(config.ImageGenerationsDir, image)
@@ -51,14 +67,14 @@ func isValidGeneration(path string) (bool, error) {
 	return false, nil
 }
 
-func DeleteGeneration(image, generation string) error {
-	if err := ValidateImageName(image); err != nil {
+func Delete(image, generation string) error {
+	if err := images.ValidateImageName(image); err != nil {
 		return fmt.Errorf("invalid image name: %q: %w", image, err)
 	}
-	if err := ValidateGenerationName(generation); err != nil {
+	if err := images.ValidateGenerationName(generation); err != nil {
 		return fmt.Errorf("invalid generation name: %q: %w", generation, err)
 	}
-	imageGenerationDirPath := filepath.Join(config.ImageGenerationsDir, image, generation)
+	imageGenerationDirPath := GetGenerationPath(image, generation)
 	imageDir, err := os.Stat(imageGenerationDirPath)
 	if err != nil {
 		return fmt.Errorf("cannot stat generation: %w", err)
@@ -73,20 +89,36 @@ func DeleteGeneration(image, generation string) error {
 	return nil
 }
 
-func DeleteAllGenerations(image string) error {
-	if err := ValidateImageName(image); err != nil {
+func GetGenerationPath(image, generation string) string {
+	return filepath.Join(config.ImageGenerationsDir, image, generation)
+}
+
+func DeleteAll(image string) error {
+	if err := images.ValidateImageName(image); err != nil {
 		return fmt.Errorf("invalid image name: %q: %w", image, err)
 	}
-	generations, err := ListGenerations(image)
+	generations, err := List(image)
 	if err != nil {
 		return fmt.Errorf("cannot list generations: %w", err)
 	}
 	for _, generation := range generations {
-		if err := DeleteGeneration(image, generation); err != nil {
+		if err := Delete(image, generation); err != nil {
 			return fmt.Errorf("could not delete generation %q for image %q: %w", generation, image, err)
 		} else {
 			fmt.Fprintf(os.Stderr, "Deleted generation %q for image %q.\n", generation, image)
 		}
 	}
 	return nil
+}
+
+func Exists(image, name string) (bool, error) {
+	path := GetGenerationPath(image, name)
+	valid, err := isValidGeneration(path)
+	if os.IsNotExist(err) || !valid {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("unable to validate generation %q for image %q: %w", name, image, err)
+	}
+	return true, nil
 }

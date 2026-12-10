@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/LightJack05/butze/images"
+	"github.com/LightJack05/butze/generation"
 	"github.com/LightJack05/butze/util"
 )
 
@@ -32,7 +32,7 @@ func (c *GenerationsDeleteCmd) Run() error {
 		}
 	}
 
-	if err := images.DeleteGeneration(c.Image, c.Generation); err != nil {
+	if err := generation.Delete(c.Image, c.Generation); err != nil {
 		return fmt.Errorf("failed to delete generation: %w", err)
 	}
 
@@ -46,7 +46,7 @@ func deleteAllGenerations(c *GenerationsDeleteCmd) error {
 			return nil
 		}
 	}
-	if err := images.DeleteAllGenerations(c.Image); err != nil {
+	if err := generation.DeleteAll(c.Image); err != nil {
 		return fmt.Errorf("failed to delete all generations for image %q: %w", c.Image, err)
 	}
 	return nil
