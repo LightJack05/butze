@@ -15,6 +15,7 @@ const (
 type MachinePowerState string
 
 type MachineState struct {
+	Name       string
 	PowerState MachinePowerState
 }
 
@@ -27,7 +28,9 @@ func Stat(name string) (*MachineState, error) {
 		return nil, fmt.Errorf("machine does not exist.")
 	}
 
-	state := &MachineState{}
+	state := &MachineState{
+		Name: name,
+	}
 	powerState, err := virsh.ExecDirectOutput("domstate", name)
 	if err != nil {
 		return nil, fmt.Errorf("unable to check domain power state: virsh dominfo failed (see output above for details): %w", err)

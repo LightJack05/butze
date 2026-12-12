@@ -10,7 +10,7 @@ func Exists(name string) (bool, error) {
 	if err := ValidateMachineName(name); err != nil {
 		return false, fmt.Errorf("invalid machine name: %w", err)
 	}
-	ourVMs, err := List()
+	ourVMs, err := ListNames()
 	if err != nil {
 		return false, fmt.Errorf("failed to determine existing VMs: %w", err)
 	}

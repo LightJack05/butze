@@ -15,9 +15,9 @@ func (c *MachineListCmd) Run() error {
 	}
 
 	writer := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
-	fmt.Fprintf(writer, "NAME\n")
+	fmt.Fprintf(writer, "NAME\tPOWER STATE\n")
 	for _, vm := range vms {
-		fmt.Fprintf(writer, "%s\n", vm)
+		fmt.Fprintf(writer, "%s\t%s\n", vm.Name, vm.PowerState)
 	}
 
 	if err := writer.Flush(); err != nil {

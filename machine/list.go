@@ -8,7 +8,23 @@ import (
 	"github.com/LightJack05/butze/virsh"
 )
 
-func List() ([]string, error) {
+func List() ([]*MachineState, error) {
+	machines, err := ListNames()
+	if err != nil {
+		return nil, err
+	}
+	states := make([]*MachineState, 0, len(machines))
+	for _, machine := range machines {
+		state, err := Stat(machine)
+		if err != nil {
+			return nil, fmt.Errorf("failed to state machine %q: %w", machine, err)
+		}
+		states = append(states, state)
+	}
+	return states, nil
+}
+
+func ListNames() ([]string, error) {
 	all, err := allVMs()
 	if err != nil {
 		return nil, fmt.Errorf("failed to list all VMs: %w", err)
