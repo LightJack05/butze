@@ -41,10 +41,8 @@ type MachineListCmd struct {
 }
 
 type MachineDeleteCmd struct {
-}
-
-func (c *MachineDeleteCmd) Run() error {
-	panic("not implemented")
+	Name  string `arg:"" help:"The machine to delete."`
+	Force bool   `short:"f" help:"Force stop the machine before deleting it."`
 }
 
 type MachineRebaseCmd struct {
@@ -59,8 +57,8 @@ type MachineStartCmd struct {
 }
 
 type MachineStopCmd struct {
-	Name string `arg:"" help:"The machine to start."`
-	Force bool `short:"f" help:"Immediately kill the domain using 'virsh destroy'."`
+	Name  string `arg:"" help:"The machine to stop."`
+	Force bool   `short:"f" help:"Immediately kill the domain using 'virsh destroy'."`
 }
 
 type ImageListCmd struct {
