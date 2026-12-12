@@ -46,10 +46,9 @@ type MachineDeleteCmd struct {
 }
 
 type MachineRebaseCmd struct {
-}
-
-func (c *MachineRebaseCmd) Run() error {
-	panic("not implemented")
+	Name       string `arg:"" help:"The machine to rebase."`
+	Image      string `arg:"" help:"The new base image. (default: The current base image)"`
+	Generation string `arg:"" help:"The new generation of the image to rebase onto. (default: <latest>)"`
 }
 
 type MachineStartCmd struct {
