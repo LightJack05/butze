@@ -55,17 +55,12 @@ func (c *MachineRebaseCmd) Run() error {
 }
 
 type MachineStartCmd struct {
-}
-
-func (c *MachineStartCmd) Run() error {
-	panic("not implemented")
+	Name string `arg:"" help:"The machine to start."`
 }
 
 type MachineStopCmd struct {
-}
-
-func (c *MachineStopCmd) Run() error {
-	panic("not implemented")
+	Name string `arg:"" help:"The machine to start."`
+	Force bool `short:"f" help:"Immediately kill the domain using 'virsh destroy'."`
 }
 
 type ImageListCmd struct {

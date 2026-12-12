@@ -28,11 +28,12 @@ func allVMs() ([]string, error) {
 func filterVMsByMetadata(names []string) []string {
 	ourVMs := []string{}
 	for _, name := range names {
-		out, err := virsh.ExecDirectOutput("metadata", name, virsh.ConfigNamespace)
+		owned, err := IsVMOwned(name)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "WARNING: ignoring VM %q due to error: %s\n", name, err)
+			continue
 		}
-		if strings.Contains(string(out), "<vm") {
+		if owned {
 			ourVMs = append(ourVMs, name)
 		}
 	}
