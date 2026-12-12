@@ -1,5 +1,10 @@
 <domain type='{{ .DomainType }}'>
   <name>{{ .Name }}</name>
+
+  <metadata>
+    <butze:vm xmlns:butze="https://lightjack.de/butze/virsh-metadata"></butze:vm>
+  </metadata>                
+  
   <memory unit='MiB'>{{ .MemoryMB }}</memory>
   <currentMemory unit='GiB'>{{ .MemoryMB }}</currentMemory>
 

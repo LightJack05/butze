@@ -12,6 +12,7 @@ type MachineCmd struct {
 	Rebase MachineRebaseCmd `cmd:"" help:"Rebase a machine onto a new base image."`
 	Start  MachineStartCmd  `cmd:"" help:"Start a machine that is currently shut down."`
 	Stop   MachineStopCmd   `cmd:"" help:"Stop a machine that is currently running."`
+	List   MachineListCmd   `cmd:"" help:"List existing machines"`
 }
 
 type ImageCmd struct {
@@ -34,6 +35,9 @@ type MachineCreateCmd struct {
 	Cores          int      `help:"Number of CPU Cores to assign to the VM (default: 2)"`
 	NoGuestAgent   bool     `name:"no-guest-agent" help:"Disable the guest agent for the VM."`
 	DataDiskSizeGB int      `help:"GB of space to allocate for the machine's data disk (thin-provisioned, default: 10)."`
+}
+
+type MachineListCmd struct {
 }
 
 type MachineDeleteCmd struct {
