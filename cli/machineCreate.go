@@ -3,9 +3,11 @@ package cli
 import (
 	"errors"
 	"fmt"
+	"path"
 	"runtime"
 	"sync"
 
+	"github.com/LightJack05/butze/config"
 	"github.com/LightJack05/butze/generation"
 	"github.com/LightJack05/butze/machine"
 )
@@ -56,9 +58,10 @@ func createMachine(name string, c *MachineCreateCmd) error {
 		Name:              name,
 		MemoryMB:          int64(c.MemoryMB),
 		CPUCores:          int64(c.Cores),
-		BackingDiskPath:   "/home/LightJack05/.local/share/butze/imageGenerations/minimal/0000000001796759282/nixos.qcow2",
-		OverlayDiskPath:   "/tmp/overlay2.qcow2",
-		DataDiskPath:      "/tmp/data2.qcow2",
+		BackingDiskPath:   getMachineBackingPath(c.Image, c.Generation),
+		OverlayDiskPath:   getMachineOverlayPath(name),
+		DataDiskPath:      getMachineDataDiskPath(name),
+		DataDiskSizeGB:    int64(c.DataDiskSizeGB),
 		GuestAgentEnabled: !c.NoGuestAgent,
 		MountProvider:     machine.MountProvider(c.MountProvider),
 		DirMounts:         []machine.VMDirectoryMount{},
@@ -69,6 +72,18 @@ func createMachine(name string, c *MachineCreateCmd) error {
 		return fmt.Errorf("creating machine %q failed: %w", name, err)
 	}
 	return nil
+}
+
+func getMachineBackingPath(image, generation string) string {
+	return path.Join(config.ImageGenerationsDir, image, generation, config.DiskBaseFileName)
+}
+
+func getMachineOverlayPath(machineName string) string {
+	return path.Join(config.DisksDir, machineName, config.DiskOverlayName)
+}
+
+func getMachineDataDiskPath(machineName string) string {
+	return path.Join(config.DisksDir, machineName, config.DiskDataName)
 }
 
 func fillRequestDefaults(c *MachineCreateCmd) error {
@@ -82,6 +97,10 @@ func fillRequestDefaults(c *MachineCreateCmd) error {
 			return fmt.Errorf("unable to determine latest generation for image: %w", err)
 		}
 		c.Generation = latest
+	}
+
+	if c.DataDiskSizeGB == 0 {
+		c.DataDiskSizeGB = 10
 	}
 
 	if c.Cores == 0 {

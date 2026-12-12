@@ -25,14 +25,15 @@ type GenerationsCmd struct {
 }
 
 type MachineCreateCmd struct {
-	Names         []string `arg:"" name:"name" help:"Name of the machine(s) to create."`
-	Image         string   `help:"Image to use for the machine (default: 'default')."`
-	Generation    string   `help:"Generation to use (default: <latest>)."`
-	Hypervisor    string   `help:"Hypervisor to use, one of: 'kvm' (linux), 'hvf' (macos)."`
-	MountProvider string   `help:"Mount provider to use, one of: '9p' (macos, legacy linux), 'virtiofs' (linux)."`
-	MemoryMB      int      `help:"MB of RAM to assign to the VM (default: 2048)"`
-	Cores         int      `help:"Number of CPU Cores to assign to the VM (default: 2)"`
-	NoGuestAgent  bool     `name:"no-guest-agent" help:"Disable the guest agent for the VM."`
+	Names          []string `arg:"" name:"name" help:"Name of the machine(s) to create."`
+	Image          string   `help:"Image to use for the machine (default: 'default')."`
+	Generation     string   `help:"Generation to use (default: <latest>)."`
+	Hypervisor     string   `help:"Hypervisor to use, one of: 'kvm' (linux), 'hvf' (macos)."`
+	MountProvider  string   `help:"Mount provider to use, one of: '9p' (macos, legacy linux), 'virtiofs' (linux)."`
+	MemoryMB       int      `help:"MB of RAM to assign to the VM (default: 2048)"`
+	Cores          int      `help:"Number of CPU Cores to assign to the VM (default: 2)"`
+	NoGuestAgent   bool     `name:"no-guest-agent" help:"Disable the guest agent for the VM."`
+	DataDiskSizeGB int      `help:"GB of space to allocate for the machine's data disk (thin-provisioned, default: 10)."`
 }
 
 type MachineDeleteCmd struct {
