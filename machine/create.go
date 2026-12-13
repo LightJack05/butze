@@ -13,11 +13,11 @@ import (
 	"github.com/LightJack05/butze/virsh"
 )
 
-func Create(machine *MachineConfig) error {
-	if err := createMachineDirs(machine); err != nil {
+func Create(machine *MachineDefinition) error {
+	if err := createMachineDirs(&machine.Config); err != nil {
 		return fmt.Errorf("unable to create required directories: %w", err)
 	}
-	if err := createMachineDisks(machine); err != nil {
+	if err := createMachineDisks(&machine.Config); err != nil {
 		return fmt.Errorf("unable to create machine disks: %w", err)
 	}
 
@@ -26,12 +26,12 @@ func Create(machine *MachineConfig) error {
 		return fmt.Errorf("failed to define VM: %w", err)
 	}
 
-	fmt.Printf("Created new VM %q.\n", machine.Name)
+	fmt.Printf("Created new VM %q.\n", machine.Config.Name)
 
 	return nil
 }
 
-func defineVM(machine *MachineConfig) error {
+func defineVM(machine *MachineDefinition) error {
 	tmpl, err := template.New("vmlibvirt").Parse(config.MachineTemplate)
 	if err != nil {
 		return fmt.Errorf("unable to parse template: %w", err)

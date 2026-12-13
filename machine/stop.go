@@ -11,7 +11,7 @@ func Stop(name string) error {
 		return fmt.Errorf("condition failed: %w", err)
 	}
 
-	err := virsh.ExecDirect("shutdown", name)
+	err := virsh.ExecDirect(true, "shutdown", name)
 	if err != nil {
 		return fmt.Errorf("virsh failed (see output above for details): %w", err)
 	}
@@ -23,7 +23,7 @@ func ForceStop(name string) error {
 		return fmt.Errorf("condition failed: %w", err)
 	}
 
-	err := virsh.ExecDirect("destroy", name)
+	err := virsh.ExecDirect(true, "destroy", name)
 	if err != nil {
 		return fmt.Errorf("virsh failed (see output above for details): %w", err)
 	}

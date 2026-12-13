@@ -14,7 +14,7 @@ func Start(name string) error {
 	if state.PowerState != MachinePowerStateOff {
 		return fmt.Errorf("machine is not powered off.")
 	}
-	err = virsh.ExecDirect("start", name)
+	err = virsh.ExecDirect(true, "start", name)
 	if err != nil {
 		return fmt.Errorf("virsh failed (see output above for details): %w", err)
 	}

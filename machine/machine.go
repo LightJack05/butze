@@ -1,5 +1,7 @@
 package machine
 
+import "github.com/LightJack05/butze/virsh"
+
 const (
 	DomainTypeKVM  = "kvm"
 	DomainTypeHVF  = "hvf"
@@ -19,6 +21,11 @@ const (
 type DomainType string
 type MountProvider string
 type CPUArchitecture string
+
+type MachineDefinition struct {
+	Config   MachineConfig
+	Metadata virsh.MachineMetadata
+}
 
 type MachineConfig struct {
 	Name              string

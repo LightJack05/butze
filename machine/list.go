@@ -34,7 +34,7 @@ func ListNames() ([]string, error) {
 }
 
 func allVMs() ([]string, error) {
-	out, err := virsh.ExecDirectOutput("list", "--all", "--name")
+	out, err := virsh.ExecDirectOutput(true, "list", "--all", "--name")
 	if err != nil {
 		return nil, fmt.Errorf("virsh failed (see output above for details): %w", err)
 	}

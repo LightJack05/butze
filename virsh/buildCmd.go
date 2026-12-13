@@ -1,6 +1,7 @@
 package virsh
 
 import (
+	"os"
 	"os/exec"
 )
 
@@ -16,10 +17,21 @@ func ExecOutput(cmd *exec.Cmd) ([]byte, error) {
 	return cmd.Output()
 }
 
-func ExecDirect(argv ...string) error {
-	return Exec(NewVirshCmd(argv...))
+func ExecDirect(forwardOutput bool, argv ...string) error {
+	cmd := NewVirshCmd(argv...)
+	if forwardOutput {
+		cmd.Stdin = os.Stdin
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+	}
+	return Exec(cmd)
 }
 
-func ExecDirectOutput(argv ...string) ([]byte, error) {
-	return ExecOutput(NewVirshCmd(argv...))
+func ExecDirectOutput(forwardErrorOutput bool, argv ...string) ([]byte, error) {
+	cmd := NewVirshCmd(argv...)
+	if forwardErrorOutput {
+		cmd.Stdin = os.Stdin
+		cmd.Stderr = os.Stderr
+	}
+	return ExecOutput(cmd)
 }

@@ -1,6 +1,7 @@
 package machine
 
 import (
+	"encoding/xml"
 	"fmt"
 	"regexp"
 	"strings"
@@ -21,6 +22,7 @@ type MachineState struct {
 	Name       string
 	PowerState MachinePowerState
 	IPs        []string
+	Metadata   virsh.MachineMetadata
 }
 
 func Stat(name string) (*MachineState, error) {
@@ -35,7 +37,7 @@ func Stat(name string) (*MachineState, error) {
 	state := &MachineState{
 		Name: name,
 	}
-	powerState, err := virsh.ExecDirectOutput("domstate", name)
+	powerState, err := virsh.ExecDirectOutput(true, "domstate", name)
 	if err != nil {
 		return nil, fmt.Errorf("unable to check domain power state: virsh dominfo failed (see output above for details): %w", err)
 	}
@@ -45,11 +47,16 @@ func Stat(name string) (*MachineState, error) {
 		return nil, fmt.Errorf("failed to get VM IPs: %w", err)
 	}
 	state.IPs = ips
+	metadata, err := getVmMetadata(name)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get machine metadata: %w", err)
+	}
+	state.Metadata = *metadata
 	return state, nil
 }
 
 func getVmIPs(name string) ([]string, error) {
-	out, err := virsh.ExecDirectOutput("domifaddr", "--source", "agent", name)
+	out, err := virsh.ExecDirectOutput(false, "domifaddr", "--source", "agent", name)
 	if err != nil {
 		return nil, nil
 	}
@@ -64,4 +71,19 @@ func getVmIPs(name string) ([]string, error) {
 		}
 	}
 	return ips, nil
+}
+
+func getVmMetadata(name string) (*virsh.MachineMetadata, error) {
+	out, err := virsh.ExecDirectOutput(true, "metadata", name, virsh.MetadataNamespace)
+	if err != nil {
+		return nil, fmt.Errorf("virsh failed: %w", err)
+	}
+
+	metadata := &virsh.MachineMetadata{}
+	err = xml.Unmarshal(out, metadata)
+	if err != nil {
+		return nil, fmt.Errorf("error parsing VM metadata: %w", err)
+	}
+
+	return metadata, nil
 }

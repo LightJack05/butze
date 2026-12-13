@@ -10,6 +10,7 @@ import (
 	"github.com/LightJack05/butze/config"
 	"github.com/LightJack05/butze/generation"
 	"github.com/LightJack05/butze/machine"
+	"github.com/LightJack05/butze/virsh"
 )
 
 const (
@@ -53,22 +54,28 @@ func (c *MachineCreateCmd) Run() error {
 }
 
 func createMachine(name string, c *MachineCreateCmd) error {
-	config := &machine.MachineConfig{
-		DomainType:        machine.DomainType(c.Hypervisor),
-		Name:              name,
-		MemoryMB:          int64(c.MemoryMB),
-		CPUCores:          int64(c.Cores),
-		BackingDiskPath:   getMachineBackingPath(c.Image, c.Generation),
-		OverlayDiskPath:   getMachineOverlayPath(name),
-		DataDiskPath:      getMachineDataDiskPath(name),
-		DataDiskSizeGB:    int64(c.DataDiskSizeGB),
-		GuestAgentEnabled: !c.NoGuestAgent,
-		MountProvider:     machine.MountProvider(c.MountProvider),
-		DirMounts:         []machine.VMDirectoryMount{},
-		BindMounts:        []machine.VMBindMount{},
+	machineDefinition := &machine.MachineDefinition{
+		Metadata: virsh.MachineMetadata{
+			Image:      c.Image,
+			Generation: c.Generation,
+		},
+		Config: machine.MachineConfig{
+			DomainType:        machine.DomainType(c.Hypervisor),
+			Name:              name,
+			MemoryMB:          int64(c.MemoryMB),
+			CPUCores:          int64(c.Cores),
+			BackingDiskPath:   getMachineBackingPath(c.Image, c.Generation),
+			OverlayDiskPath:   getMachineOverlayPath(name),
+			DataDiskPath:      getMachineDataDiskPath(name),
+			DataDiskSizeGB:    int64(c.DataDiskSizeGB),
+			GuestAgentEnabled: !c.NoGuestAgent,
+			MountProvider:     machine.MountProvider(c.MountProvider),
+			DirMounts:         []machine.VMDirectoryMount{},
+			BindMounts:        []machine.VMBindMount{},
+		},
 	}
 
-	if err := machine.Create(config); err != nil {
+	if err := machine.Create(machineDefinition); err != nil {
 		return fmt.Errorf("creating machine %q failed: %w", name, err)
 	}
 	return nil

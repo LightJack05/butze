@@ -11,7 +11,7 @@ import (
 var ErrorNotFound = errors.New("machine not found.")
 
 func IsVMOwned(name string) (bool, error) {
-	out, err := virsh.ExecDirectOutput("metadata", name, virsh.ConfigNamespace)
+	out, err := virsh.ExecDirectOutput(false, "metadata", name, virsh.MetadataNamespace)
 	if err != nil {
 		return false, fmt.Errorf("virsh failed: %w", err)
 	}
