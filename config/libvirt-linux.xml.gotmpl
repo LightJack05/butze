@@ -49,8 +49,10 @@
     </disk>
 
     <!-- Attach to the system default network's bridge via qemu-bridge-helper -->
-    <interface type="user">
-      <model type="e1000"/>
+    <!-- TODO: Check if there is an option for full user-side networking -->
+    <interface type='bridge'>
+      <source bridge='virbr0'/>
+      <model type='virtio'/>
     </interface>
 
     <!-- Balloon + free page reporting: only consume RAM actually touched -->

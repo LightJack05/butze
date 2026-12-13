@@ -18,16 +18,27 @@
     };
   };
 
-  boot.initrd.availableKernelModules = [
-    "virtio_pci"    # the PCI transport — needed for any virtio device
-    "virtio_blk"    # block device → root shows up as /dev/vda
-    "virtio_scsi"   # only if you attach via virtio-scsi instead
-  ];
-
   networking.hostName = "nixos";
   time.timeZone = "Europe/Berlin";
 
   system.stateVersion = "26.05";
 
   services.qemuGuest.enable = true;
+
+  boot.initrd.availableKernelModules = [
+    "virtio_net"
+    "virtio_pci"
+    "virtio_mmio"
+    "virtio_blk"
+    "virtio_scsi"
+    "9p"
+    "9pnet_virtio"
+    "virtiofs"
+  ];
+  boot.initrd.kernelModules = [
+    "virtio_balloon"
+    "virtio_console"
+    "virtio_rng"
+    "virtio_gpu"
+  ];
 }

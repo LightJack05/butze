@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 	"os"
+	"strings"
 	"text/tabwriter"
 
 	"github.com/LightJack05/butze/machine"
@@ -15,9 +16,9 @@ func (c *MachineListCmd) Run() error {
 	}
 
 	writer := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
-	fmt.Fprintf(writer, "NAME\tPOWER STATE\n")
+	fmt.Fprintf(writer, "NAME\tPOWER STATE\tIP(s)\n")
 	for _, vm := range vms {
-		fmt.Fprintf(writer, "%s\t%s\n", vm.Name, vm.PowerState)
+		fmt.Fprintf(writer, "%s\t%s\t%s\n", vm.Name, vm.PowerState, strings.Join(vm.IPs, ","))
 	}
 
 	if err := writer.Flush(); err != nil {
