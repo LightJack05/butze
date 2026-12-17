@@ -47,8 +47,9 @@ type MachineDeleteCmd struct {
 
 type MachineRebaseCmd struct {
 	Name       string `arg:"" help:"The machine to rebase."`
-	Image      string `arg:"" help:"The new base image. (default: The current base image)"`
-	Generation string `arg:"" help:"The new generation of the image to rebase onto. (default: <latest>)"`
+	Image      string `name:"image" optional:"" help:"The new base image. (default: The current base image)"`
+	Generation string `name:"generation" optional:"" help:"The new generation of the image to rebase onto. (default: <latest>)"`
+	NoConfirm  bool   `name:"no-confirm" help:"Skip confirmation for destructive operations."`
 }
 
 type MachineStartCmd struct {

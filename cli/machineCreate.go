@@ -3,12 +3,11 @@ package cli
 import (
 	"errors"
 	"fmt"
-	"path"
 	"runtime"
 	"sync"
 
-	"github.com/LightJack05/butze/config"
 	"github.com/LightJack05/butze/generation"
+	"github.com/LightJack05/butze/images"
 	"github.com/LightJack05/butze/machine"
 	"github.com/LightJack05/butze/virsh"
 )
@@ -64,9 +63,9 @@ func createMachine(name string, c *MachineCreateCmd) error {
 			Name:              name,
 			MemoryMB:          int64(c.MemoryMB),
 			CPUCores:          int64(c.Cores),
-			BackingDiskPath:   getMachineBackingPath(c.Image, c.Generation),
-			OverlayDiskPath:   getMachineOverlayPath(name),
-			DataDiskPath:      getMachineDataDiskPath(name),
+			BackingDiskPath:   images.GetMachineBackingPath(c.Image, c.Generation),
+			OverlayDiskPath:   machine.GetMachineOverlayPath(name),
+			DataDiskPath:      machine.GetMachineDataDiskPath(name),
 			DataDiskSizeGB:    int64(c.DataDiskSizeGB),
 			GuestAgentEnabled: !c.NoGuestAgent,
 			MountProvider:     machine.MountProvider(c.MountProvider),
@@ -79,18 +78,6 @@ func createMachine(name string, c *MachineCreateCmd) error {
 		return fmt.Errorf("creating machine %q failed: %w", name, err)
 	}
 	return nil
-}
-
-func getMachineBackingPath(image, generation string) string {
-	return path.Join(config.ImageGenerationsDir, image, generation, config.DiskBaseFileName)
-}
-
-func getMachineOverlayPath(machineName string) string {
-	return path.Join(config.DisksDir, machineName, config.DiskOverlayName)
-}
-
-func getMachineDataDiskPath(machineName string) string {
-	return path.Join(config.DisksDir, machineName, config.DiskDataName)
 }
 
 func fillRequestDefaults(c *MachineCreateCmd) error {

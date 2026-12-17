@@ -1,0 +1,78 @@
+package machine
+
+import (
+	"fmt"
+	"os"
+
+	"github.com/LightJack05/butze/generation"
+	"github.com/LightJack05/butze/images"
+	"github.com/LightJack05/butze/qemuimg"
+	"github.com/LightJack05/butze/util"
+	"github.com/LightJack05/butze/virsh"
+)
+
+func Rebase(machineName, imageName, generationName string, noconfirm bool) error {
+	// Skip wrapping errors, it wouldn't add anything useful
+	if noconfirm {
+		return rebaseMachine(machineName, imageName, generationName)
+	}
+	ok := util.IsUserYesNo("CAUTION: Rebasing the machine will IRREVOCABLY delete contents of / outside of /data. Continue? [Y/n] ")
+	if !ok {
+		fmt.Println("Aborted.")
+		os.Exit(1)
+	}
+	return rebaseMachine(machineName, imageName, generationName)
+}
+
+func rebaseMachine(machineName, imageName, generationName string) error {
+	state, err := Stat(machineName)
+	if err != nil {
+		return fmt.Errorf("unable to check whether machine exists: %w", err)
+	}
+	if state.PowerState != MachinePowerStateOff {
+		return fmt.Errorf("%q: machine cannot be rebased while running. Stop it first.", machineName)
+	}
+	exists, err := images.Exists(imageName)
+	if err != nil {
+		return fmt.Errorf("unable to check whether image exists: %w", err)
+	}
+	if !exists {
+		return fmt.Errorf("%q: image does not exist.", imageName)
+	}
+	exists, err = generation.Exists(imageName, generationName)
+	if err != nil {
+		return fmt.Errorf("unable to check whether generation exists: %w", err)
+	}
+	if !exists {
+		return fmt.Errorf("%q/%q: generation does not exist for image.", imageName, generationName)
+	}
+
+	err = doRebase(machineName, imageName, generationName)
+	if err != nil {
+		return fmt.Errorf("unable to perform rebase: %w", err)
+	}
+
+	fmt.Fprintf(os.Stderr, "Successfully rebased machine %q onto image %q with generation %q.\n", machineName, imageName, generationName)
+
+	err = SetMetadataFromStruct(machineName, &virsh.MachineMetadata{Image: imageName, Generation: generationName})
+	if err != nil {
+		return fmt.Errorf("unable to update machine metadata (list may report incorrect generations or images): %w", err)
+	}
+
+	return nil
+}
+
+func doRebase(machineName, imageName, generationName string) error {
+	// remove the old overlay
+	err := os.Remove(GetMachineOverlayPath(machineName))
+	if err != nil {
+		return fmt.Errorf("unable to remove old overlay disk: %w", err)
+	}
+
+	// create a new overlay
+	err = qemuimg.CreateOverlayDisk(GetMachineOverlayPath(machineName), images.GetMachineBackingPath(imageName, generationName), qemuimg.QemuImageFormatQCOW2, qemuimg.QemuImageFormatQCOW2)
+	if err != nil {
+		return fmt.Errorf("unable to create new overlay disk: %w", err)
+	}
+	return nil
+}
