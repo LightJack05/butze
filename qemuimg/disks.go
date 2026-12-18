@@ -15,7 +15,6 @@ type QemuImageFormat string
 
 func CreateOverlayDisk(path, backingPath string, format, backingFormat QemuImageFormat) error {
 	cmd := newQemuImgCommand("create", "-f", string(format), "-b", backingPath, "-F", string(backingFormat), path)
-	fmt.Println(cmd.Args)
 	util.MatchFd012OnCmd(cmd)
 	if err := cmd.Run(); err != nil {
 		return fmt.Errorf("qemu-img failed (see output above for details): %w", err)
