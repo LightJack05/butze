@@ -54,6 +54,7 @@ type MachineRebaseCmd struct {
 
 type MachineStartCmd struct {
 	Name string `arg:"" help:"The machine to start."`
+	Wait bool `help:"Wait for the machine to be fully booted and ready to receive connections."`
 }
 
 type MachineStopCmd struct {
