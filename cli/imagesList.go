@@ -19,6 +19,8 @@ func (c *ImageListCmd) Run() error {
 		fmt.Fprintln(writer, image)
 	}
 
-	writer.Flush()
+	if err := writer.Flush(); err != nil {
+		panic(err)
+	}
 	return nil
 }

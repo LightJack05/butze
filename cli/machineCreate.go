@@ -1,0 +1,118 @@
+package cli
+
+import (
+	"encoding/base64"
+	"errors"
+	"fmt"
+	"sync"
+
+	"github.com/LightJack05/butze/config"
+	"github.com/LightJack05/butze/generation"
+	"github.com/LightJack05/butze/images"
+	"github.com/LightJack05/butze/machine"
+	"github.com/LightJack05/butze/virsh"
+)
+
+func (c *MachineCreateCmd) Run() error {
+	if err := fillRequestDefaults(c); err != nil {
+		return fmt.Errorf("error while filling in default values: %w", err)
+	}
+	if err := validateRequest(c); err != nil {
+		return fmt.Errorf("request is invalid: %w", err)
+	}
+
+	var wg sync.WaitGroup
+	createErrors := make(chan error, len(c.Names))
+	for _, name := range c.Names {
+		wg.Go(func() {
+			createErrors <- createMachine(name, c)
+		})
+	}
+	wg.Wait()
+
+	close(createErrors)
+	var errs []error
+	for err := range createErrors {
+		errs = append(errs, err)
+	}
+	return errors.Join(errs...)
+}
+
+func createMachine(name string, c *MachineCreateCmd) error {
+	machineDefinition := &machine.MachineDefinition{
+		Metadata: virsh.MachineMetadata{
+			Image:      c.Image,
+			Generation: c.Generation,
+		},
+		Config: machine.MachineConfig{
+			DomainType:        config.DomainType(c.Hypervisor),
+			Name:              name,
+			MemoryMB:          int64(c.MemoryMB),
+			CPUCores:          int64(c.Cores),
+			BackingDiskPath:   images.GetMachineBackingPath(c.Image, c.Generation),
+			OverlayDiskPath:   machine.GetMachineOverlayPath(name),
+			DataDiskPath:      machine.GetMachineDataDiskPath(name),
+			DataDiskSizeGB:    int64(c.DataDiskSizeGB),
+			Init:              base64.StdEncoding.EncodeToString([]byte(c.Init)),
+			MountProvider:     config.MountProvider(c.MountProvider),
+			DirMounts:         []machine.VMDirectoryMount{},
+			BindMounts:        []machine.VMBindMount{},
+		},
+	}
+
+	if err := machine.Create(machineDefinition); err != nil {
+		return fmt.Errorf("creating machine %q failed: %w", name, err)
+	}
+	return nil
+}
+
+func fillRequestDefaults(c *MachineCreateCmd) error {
+	defaults := config.CurrentConfig.VMDefaults
+
+	if c.Image == "" {
+		c.Image = defaults.Image
+	}
+
+	if c.Generation == "" {
+		latest, err := generation.Latest(c.Image)
+		if err != nil {
+			return fmt.Errorf("unable to determine latest generation for image: %w", err)
+		}
+		c.Generation = latest
+	}
+
+	if c.DataDiskSizeGB == 0 {
+		c.DataDiskSizeGB = int(defaults.DataDiskSizeGB)
+	}
+	if c.Cores == 0 {
+		c.Cores = int(defaults.CPUCores)
+	}
+	if c.MemoryMB == 0 {
+		c.MemoryMB = int(defaults.MemoryMB)
+	}
+	if c.MountProvider == "" {
+		c.MountProvider = string(defaults.MountProvider)
+	}
+	if c.Hypervisor == "" {
+		c.Hypervisor = string(defaults.DomainType)
+	}
+	return nil
+}
+
+func validateRequest(c *MachineCreateCmd) error {
+	for _, name := range c.Names {
+		if err := machine.ValidateMachineName(name); err != nil {
+			return fmt.Errorf("invalid machine name: %q: %w", name, err)
+		}
+	}
+
+	exists, err := generation.Exists(c.Image, c.Generation)
+	if err != nil {
+		return fmt.Errorf("generation check failed: %w", err)
+	}
+	if !exists {
+		return fmt.Errorf("image generation %q for image %q does not exist or is invalid.", c.Generation, c.Image)
+	}
+
+	return nil
+}

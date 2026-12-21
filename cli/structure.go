@@ -12,6 +12,7 @@ type MachineCmd struct {
 	Rebase MachineRebaseCmd `cmd:"" help:"Rebase a machine onto a new base image."`
 	Start  MachineStartCmd  `cmd:"" help:"Start a machine that is currently shut down."`
 	Stop   MachineStopCmd   `cmd:"" help:"Stop a machine that is currently running."`
+	List   MachineListCmd   `cmd:"" help:"List existing machines"`
 }
 
 type ImageCmd struct {
@@ -25,38 +26,40 @@ type GenerationsCmd struct {
 }
 
 type MachineCreateCmd struct {
+	Names          []string `arg:"" name:"name" help:"Name of the machine(s) to create."`
+	Image          string   `help:"Image to use for the machine (default: vm_defaults.image, 'default')."`
+	Generation     string   `help:"Generation to use (default: <latest>)."`
+	Hypervisor     string   `help:"Hypervisor to use, one of: 'kvm' (linux), 'hvf' (macos), 'qemu' (default: vm_defaults.domain_type)."`
+	MountProvider  string   `help:"Mount provider to use, one of: '9p' (macos, legacy linux), 'virtiofs' (linux) (default: vm_defaults.mount_provider)."`
+	MemoryMB       int      `help:"MB of RAM to assign to the VM (default: vm_defaults.memory_mb, 2048)."`
+	Cores          int      `help:"Number of CPU Cores to assign to the VM (default: vm_defaults.cpu_cores, 2)."`
+	DataDiskSizeGB int      `help:"GB of space to allocate for the machine's data disk (thin-provisioned, default: vm_defaults.data_disk_size_gb, 10)."`
+	Init           string   `help:"Script to execute once the machine starts up."`
 }
 
-func (c *MachineCreateCmd) Run() error {
-	panic("not implemented")
+type MachineListCmd struct {
 }
 
 type MachineDeleteCmd struct {
-}
-
-func (c *MachineDeleteCmd) Run() error {
-	panic("not implemented")
+	Name  string `arg:"" help:"The machine to delete."`
+	Force bool   `short:"f" help:"Force stop the machine before deleting it."`
 }
 
 type MachineRebaseCmd struct {
-}
-
-func (c *MachineRebaseCmd) Run() error {
-	panic("not implemented")
+	Name       string `arg:"" help:"The machine to rebase."`
+	Image      string `name:"image" optional:"" help:"The new base image. (default: The current base image)"`
+	Generation string `name:"generation" optional:"" help:"The new generation of the image to rebase onto. (default: <latest>)"`
+	NoConfirm  bool   `name:"no-confirm" help:"Skip confirmation for destructive operations."`
 }
 
 type MachineStartCmd struct {
-}
-
-func (c *MachineStartCmd) Run() error {
-	panic("not implemented")
+	Name string `arg:"" help:"The machine to start."`
+	Wait bool   `help:"Wait for the machine to be fully booted and ready to receive connections."`
 }
 
 type MachineStopCmd struct {
-}
-
-func (c *MachineStopCmd) Run() error {
-	panic("not implemented")
+	Name  string `arg:"" help:"The machine to stop."`
+	Force bool   `short:"f" help:"Immediately kill the domain using 'virsh destroy'."`
 }
 
 type ImageListCmd struct {

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/LightJack05/butze/config"
 )
@@ -22,6 +23,17 @@ func List() ([]string, error) {
 	}
 
 	return validImages, nil
+}
+
+func Exists(name string) (bool, error) {
+	images, err := List()
+	if err != nil {
+		return false, fmt.Errorf("unable to determine list of images: %w", err)
+	}
+	if !slices.Contains(images, name) {
+		return false, nil
+	}
+	return true, nil
 }
 
 func isValidImage(dirEntry os.DirEntry) bool {

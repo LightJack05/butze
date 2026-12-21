@@ -7,14 +7,14 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/LightJack05/butze/images"
+	"github.com/LightJack05/butze/generation"
 )
 
 func (c *GenerationsListCmd) Run() error {
 	w := tabwriter.NewWriter(os.Stdout, 2, 0, 2, ' ', 0)
 	fmt.Fprintln(w, "GENERATION\tBUILT ON")
 
-	generations, err := images.ListGenerations(c.Image)
+	generations, err := generation.List(c.Image)
 	if err != nil {
 		return fmt.Errorf("failed to list generations for image %s: %w", c.Image, err)
 	}

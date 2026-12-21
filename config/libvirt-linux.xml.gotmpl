@@ -1,0 +1,87 @@
+<domain type='{{ .Config.DomainType }}'>
+  <name>{{ .Config.Name }}</name>
+
+  <metadata>
+    <butze:vm xmlns:butze="https://lightjack.de/butze/virsh-metadata">
+        <butze:image>{{ .Metadata.Image }}</butze:image>
+        <butze:generation>{{ .Metadata.Generation }}</butze:generation>
+    </butze:vm>
+  </metadata>                
+  
+  <memory unit='MiB'>{{ .Config.MemoryMB }}</memory>
+  <currentMemory unit='MiB'>{{ .Config.MemoryMB }}</currentMemory>
+
+  <vcpu placement='static'>{{ .Config.CPUCores }}</vcpu>
+
+  <os firmware='efi'>
+    <feature enabled='no' name='secure-boot'/>
+    <type arch='{{ .Config.CPUArchitecture }}' machine='q35'>hvm</type>
+    <loader secure='no'/>
+    <boot dev='hd'/>
+    <smbios mode='sysinfo'/> 
+  </os>
+
+  <sysinfo type='smbios'>
+    <oemStrings>
+      <entry>io.systemd.credential.binary:vm.setup={{ .Config.Init }}</entry>
+      <!-- Systemd Units injected to execute the init script -->
+      <entry>io.systemd.credential.binary:systemd.extra-unit.vm-setup.service=W1VuaXRdCkRlc2NyaXB0aW9uPVZNIEluaXQgU2NyaXB0CkNvbmRpdGlvblBhdGhFeGlzdHM9IS92YXIvbGliL3ZtLXNldHVwLmRvbmUKV2FudHM9bmV0d29yay1vbmxpbmUudGFyZ2V0CkFmdGVyPW5ldHdvcmstb25saW5lLnRhcmdldAoKW1NlcnZpY2VdClR5cGU9b25lc2hvdApSZW1haW5BZnRlckV4aXQ9eWVzCkltcG9ydENyZWRlbnRpYWw9dm0uc2V0dXAKRW52aXJvbm1lbnQ9UEFUSD0vcnVuL2N1cnJlbnQtc3lzdGVtL3N3L2JpbjovdXNyL2JpbjovYmluCkV4ZWNTdGFydD0vYmluL3NoICVkL3ZtLnNldHVwCkV4ZWNTdGFydFBvc3Q9L2Jpbi9zaCAtYyAndG91Y2ggL3Zhci9saWIvdm0tc2V0dXAuZG9uZScK</entry>
+      <entry>io.systemd.credential.binary:systemd.unit-dropin.multi-user.target=W1VuaXRdCldhbnRzPXZtLXNldHVwLnNlcnZpY2UK</entry>
+    </oemStrings>
+  </sysinfo>
+
+  <!-- host-passthrough exposes vmx/svm to the guest => nested virt works -->
+  <cpu mode='host-passthrough' check='none' migratable='off'/>
+
+  <features>
+    <acpi/>
+    <apic/>
+  </features>
+
+  <clock offset='utc'/>
+  <!-- REQUIRED by virtiofs: shared, file-backed guest RAM (memfd, no root) -->
+  <memoryBacking>
+    <source type='memfd'/>
+    <access mode='shared'/>
+  </memoryBacking>
+
+  <devices>
+    <disk type='file' device='disk'>
+      <driver name='qemu' type='qcow2' discard='unmap'/>
+      <source file='{{ .Config.OverlayDiskPath }}'/>
+      <backingStore type='file'>
+        <format type='qcow2'/>
+        <source file='{{ .Config.BackingDiskPath }}'/>
+      </backingStore>
+      <target dev='vda' bus='virtio'/>
+    </disk>
+
+    <disk type='file' device='disk'>
+      <driver name='qemu' type='qcow2' discard='unmap'/>
+      <source file='{{ .Config.DataDiskPath }}'/>
+      <target dev='vdb' bus='virtio'/>
+      <serial>butze-data</serial>
+    </disk>
+
+    <!-- Attach to the system default network's bridge via qemu-bridge-helper -->
+    <!-- TODO: Check if there is an option for full user-side networking -->
+    <interface type='bridge'>
+      <source bridge='virbr0'/>
+      <model type='virtio'/>
+    </interface>
+
+    <!-- Balloon + free page reporting: only consume RAM actually touched -->
+    <memballoon model='virtio' freePageReporting='on'/>
+
+    <rng model='virtio'>
+      <backend model='random'>/dev/urandom</backend>
+    </rng>
+
+    <serial type='pty'><target port='0'/></serial>
+    <console type='pty'><target type='serial' port='0'/></console>
+
+    <channel type='unix'>
+      <target type='virtio' name='org.qemu.guest_agent.0'/>
+    </channel>
+  </devices>
+</domain>
