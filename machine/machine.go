@@ -1,16 +1,8 @@
 package machine
 
-import "github.com/LightJack05/butze/virsh"
-
-const (
-	DomainTypeKVM  = "kvm"
-	DomainTypeHVF  = "hvf"
-	DomainTypeQEMU = "qemu"
-)
-
-const (
-	MountProviderVirtiofs = "virtiofs"
-	MountProvider9p       = "9p"
+import (
+	"github.com/LightJack05/butze/config"
+	"github.com/LightJack05/butze/virsh"
 )
 
 const (
@@ -18,8 +10,6 @@ const (
 	CPUArchitectureX86 = "x86_64"
 )
 
-type DomainType string
-type MountProvider string
 type CPUArchitecture string
 
 type MachineDefinition struct {
@@ -30,7 +20,7 @@ type MachineDefinition struct {
 type MachineConfig struct {
 	Name              string
 	CPUArchitecture   CPUArchitecture
-	DomainType        DomainType
+	DomainType        config.DomainType
 	MemoryMB          int64
 	CPUCores          int64
 	BackingDiskPath   string
@@ -39,7 +29,7 @@ type MachineConfig struct {
 	DataDiskSizeGB    int64
 	GuestAgentEnabled bool
 	Init              string
-	MountProvider     MountProvider
+	MountProvider     config.MountProvider
 	DirMounts         []VMDirectoryMount
 	BindMounts        []VMBindMount
 }

@@ -4,28 +4,13 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
-	"runtime"
 	"sync"
 
+	"github.com/LightJack05/butze/config"
 	"github.com/LightJack05/butze/generation"
 	"github.com/LightJack05/butze/images"
 	"github.com/LightJack05/butze/machine"
 	"github.com/LightJack05/butze/virsh"
-)
-
-const (
-	defaultImage = "default"
-)
-
-var (
-	osDefaultMountProvider = map[string]machine.MountProvider{
-		"linux":  machine.MountProviderVirtiofs,
-		"darwin": machine.MountProvider9p,
-	}
-	osDefaultHypervisor = map[string]machine.DomainType{
-		"linux":  machine.DomainTypeKVM,
-		"darwin": machine.DomainTypeHVF,
-	}
 )
 
 func (c *MachineCreateCmd) Run() error {
@@ -60,7 +45,7 @@ func createMachine(name string, c *MachineCreateCmd) error {
 			Generation: c.Generation,
 		},
 		Config: machine.MachineConfig{
-			DomainType:        machine.DomainType(c.Hypervisor),
+			DomainType:        config.DomainType(c.Hypervisor),
 			Name:              name,
 			MemoryMB:          int64(c.MemoryMB),
 			CPUCores:          int64(c.Cores),
@@ -68,9 +53,9 @@ func createMachine(name string, c *MachineCreateCmd) error {
 			OverlayDiskPath:   machine.GetMachineOverlayPath(name),
 			DataDiskPath:      machine.GetMachineDataDiskPath(name),
 			DataDiskSizeGB:    int64(c.DataDiskSizeGB),
-			GuestAgentEnabled: !c.NoGuestAgent,
+			GuestAgentEnabled: config.CurrentConfig.VMDefaults.GuestAgentEnabled && !c.NoGuestAgent,
 			Init:              base64.StdEncoding.EncodeToString([]byte(c.Init)),
-			MountProvider:     machine.MountProvider(c.MountProvider),
+			MountProvider:     config.MountProvider(c.MountProvider),
 			DirMounts:         []machine.VMDirectoryMount{},
 			BindMounts:        []machine.VMBindMount{},
 		},
@@ -83,8 +68,10 @@ func createMachine(name string, c *MachineCreateCmd) error {
 }
 
 func fillRequestDefaults(c *MachineCreateCmd) error {
+	defaults := config.CurrentConfig.VMDefaults
+
 	if c.Image == "" {
-		c.Image = defaultImage
+		c.Image = defaults.Image
 	}
 
 	if c.Generation == "" {
@@ -96,28 +83,19 @@ func fillRequestDefaults(c *MachineCreateCmd) error {
 	}
 
 	if c.DataDiskSizeGB == 0 {
-		c.DataDiskSizeGB = 10
+		c.DataDiskSizeGB = int(defaults.DataDiskSizeGB)
 	}
-
 	if c.Cores == 0 {
-		c.Cores = 2
+		c.Cores = int(defaults.CPUCores)
 	}
 	if c.MemoryMB == 0 {
-		c.MemoryMB = 2048
+		c.MemoryMB = int(defaults.MemoryMB)
 	}
 	if c.MountProvider == "" {
-		provider, ok := osDefaultMountProvider[runtime.GOOS]
-		if !ok {
-			panic(fmt.Errorf("unsupported GOOS/platform: %q", runtime.GOOS))
-		}
-		c.MountProvider = string(provider)
+		c.MountProvider = string(defaults.MountProvider)
 	}
 	if c.Hypervisor == "" {
-		domainType, ok := osDefaultHypervisor[runtime.GOOS]
-		if !ok {
-			panic(fmt.Errorf("unsupported GOOS/platform: %q", runtime.GOOS))
-		}
-		c.Hypervisor = string(domainType)
+		c.Hypervisor = string(defaults.DomainType)
 	}
 	return nil
 }

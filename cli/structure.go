@@ -27,14 +27,14 @@ type GenerationsCmd struct {
 
 type MachineCreateCmd struct {
 	Names          []string `arg:"" name:"name" help:"Name of the machine(s) to create."`
-	Image          string   `help:"Image to use for the machine (default: 'default')."`
+	Image          string   `help:"Image to use for the machine (default: vm_defaults.image, 'default')."`
 	Generation     string   `help:"Generation to use (default: <latest>)."`
-	Hypervisor     string   `help:"Hypervisor to use, one of: 'kvm' (linux), 'hvf' (macos)."`
-	MountProvider  string   `help:"Mount provider to use, one of: '9p' (macos, legacy linux), 'virtiofs' (linux)."`
-	MemoryMB       int      `help:"MB of RAM to assign to the VM (default: 2048)"`
-	Cores          int      `help:"Number of CPU Cores to assign to the VM (default: 2)"`
-	NoGuestAgent   bool     `name:"no-guest-agent" help:"Disable the guest agent for the VM."`
-	DataDiskSizeGB int      `help:"GB of space to allocate for the machine's data disk (thin-provisioned, default: 10)."`
+	Hypervisor     string   `help:"Hypervisor to use, one of: 'kvm' (linux), 'hvf' (macos), 'qemu' (default: vm_defaults.domain_type)."`
+	MountProvider  string   `help:"Mount provider to use, one of: '9p' (macos, legacy linux), 'virtiofs' (linux) (default: vm_defaults.mount_provider)."`
+	MemoryMB       int      `help:"MB of RAM to assign to the VM (default: vm_defaults.memory_mb, 2048)."`
+	Cores          int      `help:"Number of CPU Cores to assign to the VM (default: vm_defaults.cpu_cores, 2)."`
+	NoGuestAgent   bool     `name:"no-guest-agent" help:"Disable the guest agent for the VM (overrides vm_defaults.guest_agent_enabled)."`
+	DataDiskSizeGB int      `help:"GB of space to allocate for the machine's data disk (thin-provisioned, default: vm_defaults.data_disk_size_gb, 10)."`
 	Init           string   `help:"Script to execute once the machine starts up."`
 }
 

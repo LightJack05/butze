@@ -45,7 +45,7 @@ const (
 
 func Setup() {
 	setupDirs()
-	loadOrCreateConfig()
+	loadConfig()
 }
 
 func setupDirs() {
