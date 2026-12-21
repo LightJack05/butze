@@ -27,7 +27,6 @@ type MachineConfig struct {
 	OverlayDiskPath   string
 	DataDiskPath      string
 	DataDiskSizeGB    int64
-	GuestAgentEnabled bool
 	Init              string
 	MountProvider     config.MountProvider
 	DirMounts         []VMDirectoryMount

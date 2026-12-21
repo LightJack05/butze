@@ -33,7 +33,6 @@ type MachineCreateCmd struct {
 	MountProvider  string   `help:"Mount provider to use, one of: '9p' (macos, legacy linux), 'virtiofs' (linux) (default: vm_defaults.mount_provider)."`
 	MemoryMB       int      `help:"MB of RAM to assign to the VM (default: vm_defaults.memory_mb, 2048)."`
 	Cores          int      `help:"Number of CPU Cores to assign to the VM (default: vm_defaults.cpu_cores, 2)."`
-	NoGuestAgent   bool     `name:"no-guest-agent" help:"Disable the guest agent for the VM (overrides vm_defaults.guest_agent_enabled)."`
 	DataDiskSizeGB int      `help:"GB of space to allocate for the machine's data disk (thin-provisioned, default: vm_defaults.data_disk_size_gb, 10)."`
 	Init           string   `help:"Script to execute once the machine starts up."`
 }

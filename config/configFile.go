@@ -59,7 +59,6 @@ type VMDefaults struct {
 	MemoryMB          int64         `yaml:"memory_mb"`
 	DataDiskSizeGB    int64         `yaml:"data_disk_size_gb"`
 	NestedVirtEnabled bool          `yaml:"nested_virt_enabled"`
-	GuestAgentEnabled bool          `yaml:"guest_agent_enabled"`
 	DirMounts         []string      `yaml:"dir_mounts"`
 	BindMounts        []string      `yaml:"bind_mounts"`
 }
@@ -75,7 +74,6 @@ func NewConfig() *Config {
 			MemoryMB:          2048,
 			DataDiskSizeGB:    10,
 			NestedVirtEnabled: false,
-			GuestAgentEnabled: true,
 			DirMounts:         nil,
 			BindMounts:        nil,
 		},

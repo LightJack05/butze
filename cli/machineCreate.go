@@ -53,7 +53,6 @@ func createMachine(name string, c *MachineCreateCmd) error {
 			OverlayDiskPath:   machine.GetMachineOverlayPath(name),
 			DataDiskPath:      machine.GetMachineDataDiskPath(name),
 			DataDiskSizeGB:    int64(c.DataDiskSizeGB),
-			GuestAgentEnabled: config.CurrentConfig.VMDefaults.GuestAgentEnabled && !c.NoGuestAgent,
 			Init:              base64.StdEncoding.EncodeToString([]byte(c.Init)),
 			MountProvider:     config.MountProvider(c.MountProvider),
 			DirMounts:         []machine.VMDirectoryMount{},
