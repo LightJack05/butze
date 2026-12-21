@@ -1,6 +1,7 @@
 package machine
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path"
@@ -14,6 +15,13 @@ import (
 )
 
 func Create(machine *MachineDefinition) error {
+	exists, err := Exists(machine.Config.Name)
+	if err != nil {
+		return fmt.Errorf("error while checking whether machine exists: %w", err)
+	}
+	if exists {
+		return errors.New("machine exists.")
+	}
 	if err := createMachineDirs(&machine.Config); err != nil {
 		return fmt.Errorf("unable to create required directories: %w", err)
 	}
@@ -21,7 +29,7 @@ func Create(machine *MachineDefinition) error {
 		return fmt.Errorf("unable to create machine disks: %w", err)
 	}
 
-	err := defineVM(machine)
+	err = defineVM(machine)
 	if err != nil {
 		return fmt.Errorf("failed to define VM: %w", err)
 	}
