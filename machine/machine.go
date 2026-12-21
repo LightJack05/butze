@@ -38,6 +38,7 @@ type MachineConfig struct {
 	DataDiskPath      string
 	DataDiskSizeGB    int64
 	GuestAgentEnabled bool
+	Init              string
 	MountProvider     MountProvider
 	DirMounts         []VMDirectoryMount
 	BindMounts        []VMBindMount

@@ -17,7 +17,17 @@
     <type arch='{{ .Config.CPUArchitecture }}' machine='q35'>hvm</type>
     <loader secure='no'/>
     <boot dev='hd'/>
+    <smbios mode='sysinfo'/> 
   </os>
+
+  <sysinfo type='smbios'>
+    <oemStrings>
+      <entry>io.systemd.credential.binary:vm.setup={{ .Config.Init }}</entry>
+      <!-- Systemd Units injected to execute the init script -->
+      <entry>io.systemd.credential.binary:systemd.extra-unit.vm-setup.service=W1VuaXRdCkRlc2NyaXB0aW9uPVZNIEluaXQgU2NyaXB0CkNvbmRpdGlvblBhdGhFeGlzdHM9IS92YXIvbGliL3ZtLXNldHVwLmRvbmUKV2FudHM9bmV0d29yay1vbmxpbmUudGFyZ2V0CkFmdGVyPW5ldHdvcmstb25saW5lLnRhcmdldAoKW1NlcnZpY2VdClR5cGU9b25lc2hvdApSZW1haW5BZnRlckV4aXQ9eWVzCkltcG9ydENyZWRlbnRpYWw9dm0uc2V0dXAKRW52aXJvbm1lbnQ9UEFUSD0vcnVuL2N1cnJlbnQtc3lzdGVtL3N3L2JpbjovdXNyL2JpbjovYmluCkV4ZWNTdGFydD0vYmluL3NoICVkL3ZtLnNldHVwCkV4ZWNTdGFydFBvc3Q9L2Jpbi9zaCAtYyAndG91Y2ggL3Zhci9saWIvdm0tc2V0dXAuZG9uZScK</entry>
+      <entry>io.systemd.credential.binary:systemd.unit-dropin.multi-user.target=W1VuaXRdCldhbnRzPXZtLXNldHVwLnNlcnZpY2UK</entry>
+    </oemStrings>
+  </sysinfo>
 
   <!-- host-passthrough exposes vmx/svm to the guest => nested virt works -->
   <cpu mode='host-passthrough' check='none' migratable='off'/>

@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"runtime"
@@ -68,6 +69,7 @@ func createMachine(name string, c *MachineCreateCmd) error {
 			DataDiskPath:      machine.GetMachineDataDiskPath(name),
 			DataDiskSizeGB:    int64(c.DataDiskSizeGB),
 			GuestAgentEnabled: !c.NoGuestAgent,
+			Init:              base64.StdEncoding.EncodeToString([]byte(c.Init)),
 			MountProvider:     machine.MountProvider(c.MountProvider),
 			DirMounts:         []machine.VMDirectoryMount{},
 			BindMounts:        []machine.VMBindMount{},

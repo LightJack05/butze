@@ -35,6 +35,7 @@ type MachineCreateCmd struct {
 	Cores          int      `help:"Number of CPU Cores to assign to the VM (default: 2)"`
 	NoGuestAgent   bool     `name:"no-guest-agent" help:"Disable the guest agent for the VM."`
 	DataDiskSizeGB int      `help:"GB of space to allocate for the machine's data disk (thin-provisioned, default: 10)."`
+	Init           string   `help:"Script to execute once the machine starts up."`
 }
 
 type MachineListCmd struct {
@@ -54,7 +55,7 @@ type MachineRebaseCmd struct {
 
 type MachineStartCmd struct {
 	Name string `arg:"" help:"The machine to start."`
-	Wait bool `help:"Wait for the machine to be fully booted and ready to receive connections."`
+	Wait bool   `help:"Wait for the machine to be fully booted and ready to receive connections."`
 }
 
 type MachineStopCmd struct {
