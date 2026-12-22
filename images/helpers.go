@@ -9,4 +9,3 @@ import (
 func GetMachineBackingPath(image, generation string) string {
 	return path.Join(config.ImageGenerationsDir, image, generation, config.DiskBaseFileName)
 }
-

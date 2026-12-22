@@ -65,4 +65,3 @@ func (m *VMDirectoryMount) GetLabel() string {
 	sum := sha256.Sum256([]byte(m.SourcePath + "\x00" + m.DestinationPath + "\x00" + strconv.FormatBool(m.ReadOnly)))
 	return "butze-" + hex.EncodeToString(sum[:mountLabelHashBytes])
 }
-

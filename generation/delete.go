@@ -46,4 +46,3 @@ func DeleteAll(image string) error {
 	}
 	return nil
 }
-
