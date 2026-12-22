@@ -57,6 +57,8 @@ func createMachine(name string, c *MachineCreateCmd, dirMounts []machine.VMDirec
 		},
 		Config: machine.MachineConfig{
 			DomainType:      config.DomainType(c.Hypervisor),
+			CPUArchitecture: config.CurrentConfig.VMDefaults.CPUArchitecture,
+			MachineType:     config.CurrentConfig.VMDefaults.MachineType,
 			Name:            name,
 			MemoryMB:        int64(c.MemoryMB),
 			CPUCores:        int64(c.Cores),

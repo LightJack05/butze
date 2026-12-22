@@ -9,13 +9,6 @@ import (
 	"github.com/LightJack05/butze/virsh"
 )
 
-const (
-	CPUArchitectureARM = "arm64"
-	CPUArchitectureX86 = "x86_64"
-)
-
-type CPUArchitecture string
-
 type MachineDefinition struct {
 	Config         MachineConfig
 	Metadata       virsh.MachineMetadata
@@ -30,7 +23,8 @@ type MachineTemplateInputs struct {
 
 type MachineConfig struct {
 	Name            string
-	CPUArchitecture CPUArchitecture
+	CPUArchitecture config.CPUArchitecture
+	MachineType     string
 	DomainType      config.DomainType
 	MemoryMB        int64
 	CPUCores        int64

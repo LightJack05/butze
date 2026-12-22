@@ -54,6 +54,12 @@ func validateVMDefaults(d *VMDefaults) {
 	if err := ValidateMountProvider(d.MountProvider); err != nil {
 		panic(fmt.Errorf("invalid config value for 'vm_defaults.mount_provider': %w", err))
 	}
+	if err := ValidateCPUArchitecture(d.CPUArchitecture); err != nil {
+		panic(fmt.Errorf("invalid config value for 'vm_defaults.cpu_architecture': %w", err))
+	}
+	if err := ValidateMachineType(d.MachineType); err != nil {
+		panic(fmt.Errorf("invalid config value for 'vm_defaults.machine_type': %w", err))
+	}
 	if d.MountUID < 0 || d.MountUID > maxID {
 		panic(fmt.Errorf("invalid config value for 'vm_defaults.mount_uid': %d: must be between 0 and %d", d.MountUID, maxID))
 	}
@@ -93,6 +99,27 @@ func ValidateMountProvider(p MountProvider) error {
 		return nil
 	}
 	return fmt.Errorf("'%s': must be one of: 'virtiofs', '9p'", p)
+}
+
+// ValidateCPUArchitecture reports whether a is a supported guest architecture.
+func ValidateCPUArchitecture(a CPUArchitecture) error {
+	switch a {
+	case CPUArchitectureX86, CPUArchitectureARM:
+		return nil
+	}
+	return fmt.Errorf("'%s': must be one of: 'x86_64', 'aarch64'", a)
+}
+
+// validMachineType covers libvirt machine types such as 'q35', 'virt' or
+// 'pc-q35-9.2', and keeps the value safe to put into the domain XML unescaped.
+var validMachineType = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
+
+// ValidateMachineType reports whether t is usable as a libvirt machine type.
+func ValidateMachineType(t string) error {
+	if !validMachineType.MatchString(t) {
+		return fmt.Errorf("'%s': must match regex %s", t, validMachineType)
+	}
+	return nil
 }
 
 // validNetworkBridge is a conservative subset of Linux interface names, which

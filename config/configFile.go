@@ -30,7 +30,25 @@ const (
 	MountProvider9p       MountProvider = "9p"
 )
 
+type CPUArchitecture string
+
+// Guest CPU architectures, as named by libvirt.
+const (
+	CPUArchitectureARM CPUArchitecture = "aarch64"
+	CPUArchitectureX86 CPUArchitecture = "x86_64"
+)
+
 var (
+	// Keyed by runtime.GOARCH, so guests match the host by default.
+	archDefaultCPUArchitecture = map[string]CPUArchitecture{
+		"amd64": CPUArchitectureX86,
+		"arm64": CPUArchitectureARM,
+	}
+	// q35 only exists for x86; ARM uses the generic virt machine.
+	archDefaultMachineType = map[string]string{
+		"amd64": "q35",
+		"arm64": "virt",
+	}
 	osDefaultDomainType = map[string]DomainType{
 		"linux":  DomainTypeKVM,
 		"darwin": DomainTypeHVF,
@@ -55,6 +73,10 @@ type VMDefaults struct {
 	Image string `yaml:"image"`
 	// Hypervisor / libvirt domain type: 'kvm', 'hvf' or 'qemu'.
 	DomainType DomainType `yaml:"domain_type"`
+	// Guest CPU architecture: 'x86_64' or 'aarch64' (default: the host's).
+	CPUArchitecture CPUArchitecture `yaml:"cpu_architecture"`
+	// libvirt machine type, e.g. 'q35' (x86_64) or 'virt' (aarch64).
+	MachineType string `yaml:"machine_type"`
 	// Mount provider for shared directories: 'virtiofs' or '9p'.
 	MountProvider     MountProvider `yaml:"mount_provider"`
 	CPUCores          int64         `yaml:"cpu_cores"`
@@ -77,6 +99,8 @@ func NewConfig() *Config {
 		VMDefaults: VMDefaults{
 			Image:             "default",
 			DomainType:        osDefaultDomainType[runtime.GOOS],
+			CPUArchitecture:   archDefaultCPUArchitecture[runtime.GOARCH],
+			MachineType:       archDefaultMachineType[runtime.GOARCH],
 			MountProvider:     osDefaultMountProvider[runtime.GOOS],
 			CPUCores:          2,
 			MemoryMB:          2048,

@@ -15,7 +15,7 @@
 
   <os firmware='efi'>
     <feature enabled='no' name='secure-boot'/>
-    <type arch='{{ .Config.CPUArchitecture }}' machine='q35'>hvm</type>
+    <type arch='{{ .Config.CPUArchitecture }}' machine='{{ .Config.MachineType }}'>hvm</type>
     <loader secure='no'/>
     <boot dev='hd'/>
     <smbios mode='sysinfo'/> 
