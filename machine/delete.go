@@ -20,7 +20,7 @@ func Delete(name string) error {
 	}
 
 	// Undefine the machine first, so we don't create an inconsistent state...
-	if err := virsh.ExecDirect(true, "undefine", "--nvram", "--tpm", name); err != nil {
+	if err := virsh.ExecDirect(true, "undefine", "--nvram", name); err != nil {
 		return fmt.Errorf("unable to undefine machine: virsh failed (see output above for details): %w", err)
 	}
 
