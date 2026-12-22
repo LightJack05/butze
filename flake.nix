@@ -6,12 +6,13 @@
     goShell.url = "git+https://github.com/LightJack05/nix-library?dir=shells/go";
     generalLib.url = "git+https://github.com/LightJack05/nix-library?dir=lib/general";
     podmanLib.url = "git+https://github.com/LightJack05/nix-library?dir=lib/podman";
+    goLicenseCollectorLib.url = "git+https://github.com/LightJack05/nix-library?dir=lib/go-license-collector";
     # --- Optional libs (uncomment input + merge lines below to enable) ---
     # kindLib.url = "git+https://github.com/LightJack05/nix-library?dir=lib/kind";
     # qemuLib.url = "git+https://github.com/LightJack05/nix-library?dir=lib/qemu";
   };
 
-  outputs = { self, nixpkgs, goShell, generalLib, podmanLib, ... }:
+  outputs = { self, nixpkgs, goShell, generalLib, podmanLib, goLicenseCollectorLib, ... }:
     let
       systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
@@ -33,6 +34,7 @@
           optionalPackages = []
           # ++ kindLib.packages.${system}
           # ++ qemuLib.packages.${system}
+          ++ goLicenseCollectorLib.packages.${system}
           ;
 
           # --- Optional lib hooks (uncomment matching input above to enable) ---
