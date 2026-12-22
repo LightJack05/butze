@@ -2,7 +2,9 @@ package images
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -40,7 +42,15 @@ func Build(imageName string) (generation string, err error) {
 	timestamp := getImageTimestamp()
 	imageSource := getImagePath(imageName)
 	imageDestination := getImageDestination(imageName, timestamp)
-	if err := util.EnsureDir(imageDestination); err != nil {
+	// The parent may already exist; the generation dir itself must not, so a
+	// build only ever writes into (and on failure deletes) a dir it created.
+	if err := util.EnsureDir(filepath.Dir(imageDestination)); err != nil {
+		return "", fmt.Errorf("failed to build image: %w", err)
+	}
+	if err := os.Mkdir(imageDestination, 0o750); err != nil {
+		if errors.Is(err, fs.ErrExist) {
+			return "", fmt.Errorf("failed to build image: generation %s of %s already exists (another build started in the same second?): %w", timestamp, imageName, err)
+		}
 		return "", fmt.Errorf("failed to build image: %w", err)
 	}
 	// Cancelled on Ctrl+C/SIGTERM so the build (and its container) is torn down.
