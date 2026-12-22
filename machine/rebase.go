@@ -9,24 +9,12 @@ import (
 	"github.com/LightJack05/butze/generation"
 	"github.com/LightJack05/butze/images"
 	"github.com/LightJack05/butze/qemuimg"
-	"github.com/LightJack05/butze/util"
 	"github.com/LightJack05/butze/virsh"
 )
 
-func Rebase(machineName, imageName, generationName string, noconfirm bool) error {
-	// Skip wrapping errors, it wouldn't add anything useful
-	if noconfirm {
-		return rebaseMachine(machineName, imageName, generationName)
-	}
-	ok := util.IsUserYesNoDefaultNo("CAUTION: Rebasing the machine will IRREVOCABLY delete contents of / outside of /data. Continue? [y/N] ")
-	if !ok {
-		fmt.Println("Aborted.")
-		os.Exit(1)
-	}
-	return rebaseMachine(machineName, imageName, generationName)
-}
-
-func rebaseMachine(machineName, imageName, generationName string) error {
+// Rebase replaces the machine's overlay with a fresh one on top of the given
+// image generation, discarding everything outside of /data.
+func Rebase(machineName, imageName, generationName string) error {
 	state, err := Stat(machineName)
 	if err != nil {
 		return fmt.Errorf("unable to check whether machine exists: %w", err)

@@ -1,10 +1,12 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/LightJack05/butze/generation"
 	"github.com/LightJack05/butze/machine"
+	"github.com/LightJack05/butze/util"
 )
 
 func (c *MachineRebaseCmd) Run() error {
@@ -12,7 +14,12 @@ func (c *MachineRebaseCmd) Run() error {
 	if err != nil {
 		return fmt.Errorf("could not determine implicit defaults for rebase: %w", err)
 	}
-	return machine.Rebase(c.Name, imageTarget, generationTarget, c.NoConfirm)
+	if !c.NoConfirm {
+		if !util.IsUserYesNoDefaultNo("CAUTION: Rebasing the machine will IRREVOCABLY delete contents of / outside of /data. Continue? [y/N] ") {
+			return errors.New("aborted.")
+		}
+	}
+	return machine.Rebase(c.Name, imageTarget, generationTarget)
 }
 
 func getDefaultValuesForRebaseOp(c *MachineRebaseCmd) (imageTarget, generationTarget string, err error) {
