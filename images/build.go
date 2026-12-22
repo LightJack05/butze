@@ -16,10 +16,10 @@ const (
 	nixosImage = "nixos/nix:latest"
 	// Runs inside the container. It only references the fixed mount points
 	// /src and /out, never host paths, so no untrusted data reaches the shell.
-	containerBuildScript = `cd /tmp && nix build '/src#nixosConfigurations.butze.config.system.build.images.qemu-efi' && cp -rL --no-preserve=mode result/*.qcow2 /out/nixos.qcow2`
+	containerBuildScript = `cd /tmp && nix build --no-write-lock-file '/src#nixosConfigurations.butze.config.system.build.images.qemu-efi' && cp -rL --no-preserve=mode result/*.qcow2 /out/nixos.qcow2`
 	containerNixConfig   = "NIX_CONFIG=experimental-features = nix-command flakes\nextra-system-features = kvm"
 
-	plainBuildScript = `nix build "$1#nixosConfigurations.butze.config.system.build.images.qemu-efi" --out-link "$tmp/result" && cp -rL --no-preserve=mode "$tmp"/result/*.qcow2 "$2/nixos.qcow2"`
+	plainBuildScript = `nix build --no-write-lock-file "$1#nixosConfigurations.butze.config.system.build.images.qemu-efi" --out-link "$tmp/result" && cp -rL --no-preserve=mode "$tmp"/result/*.qcow2 "$2/nixos.qcow2"`
 )
 
 const (
