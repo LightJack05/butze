@@ -9,6 +9,7 @@ import (
 	"github.com/LightJack05/butze/util"
 )
 
+// Run rebases the machine after asking for confirmation.
 func (c *MachineRebaseCmd) Run() error {
 	imageTarget, generationTarget, err := getDefaultValuesForRebaseOp(c)
 	if err != nil {
@@ -22,6 +23,8 @@ func (c *MachineRebaseCmd) Run() error {
 	return machine.Rebase(c.Name, imageTarget, generationTarget)
 }
 
+// getDefaultValuesForRebaseOp fills in the target image and generation, which
+// default to the machine's current image and that image's latest generation.
 func getDefaultValuesForRebaseOp(c *MachineRebaseCmd) (imageTarget, generationTarget string, err error) {
 	imageTarget = c.Image
 	generationTarget = c.Generation

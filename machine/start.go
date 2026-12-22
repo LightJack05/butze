@@ -6,6 +6,7 @@ import (
 	"github.com/LightJack05/butze/virsh"
 )
 
+// Start starts a shut off machine.
 func Start(name string) error {
 	state, err := Stat(name)
 	if err != nil {

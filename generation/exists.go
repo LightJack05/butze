@@ -8,6 +8,7 @@ import (
 	"github.com/LightJack05/butze/images"
 )
 
+// Exists reports whether the generation exists and contains a base disk.
 func Exists(image, name string) (bool, error) {
 	if err := images.ValidateImageName(image); err != nil {
 		return false, fmt.Errorf("invalid image name: %q: %w", image, err)

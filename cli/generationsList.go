@@ -10,6 +10,7 @@ import (
 	"github.com/LightJack05/butze/generation"
 )
 
+// Run prints the image's generations and when they were built.
 func (c *GenerationsListCmd) Run() error {
 	w := tabwriter.NewWriter(os.Stdout, 2, 0, 2, ' ', 0)
 	fmt.Fprintln(w, "GENERATION\tBUILT ON")
@@ -29,6 +30,7 @@ func (c *GenerationsListCmd) Run() error {
 	return nil
 }
 
+// getTimeFromTimestamp parses a generation name, a Unix timestamp, into a time.
 func getTimeFromTimestamp(timestamp string) (time.Time, error) {
 	timestampInt, err := strconv.ParseInt(timestamp, 10, 64)
 	if err != nil {

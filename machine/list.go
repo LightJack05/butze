@@ -8,6 +8,7 @@ import (
 	"github.com/LightJack05/butze/virsh"
 )
 
+// List returns the state of all machines managed by butze.
 func List() ([]*MachineState, error) {
 	machines, err := ListNames()
 	if err != nil {
@@ -26,6 +27,7 @@ func List() ([]*MachineState, error) {
 	return states, nil
 }
 
+// ListNames returns the names of all VMs managed by butze.
 func ListNames() ([]string, error) {
 	all, err := allVMs()
 	if err != nil {
@@ -35,6 +37,7 @@ func ListNames() ([]string, error) {
 	return ourVMs, nil
 }
 
+// allVMs returns the names of all VMs in libvirt, managed by butze or not.
 func allVMs() ([]string, error) {
 	out, err := virsh.ExecDirectOutput(true, "list", "--all", "--name")
 	if err != nil {
@@ -43,6 +46,8 @@ func allVMs() ([]string, error) {
 	return strings.Split(strings.TrimSpace(string(out)), "\n"), nil
 }
 
+// filterVMsByMetadata returns the VMs managed by butze, skipping VMs that can't
+// be checked with a warning.
 func filterVMsByMetadata(names []string) []string {
 	ourVMs := []string{}
 	for _, name := range names {

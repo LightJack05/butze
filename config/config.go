@@ -1,3 +1,4 @@
+// Package config holds butze's paths and its user configuration, loaded from config.yaml.
 package config
 
 import (
@@ -8,15 +9,19 @@ import (
 )
 
 const (
+	// AppName names butze's config and data directories.
 	AppName = "butze"
 )
 
+// Subdirectories of ConfigDir (images) and DataDir (generations, disks).
 const (
 	imagesSubDir           = "images/"
 	imageGenerationsSubDir = "imageGenerations/"
 	disksSubDir            = "disks/"
 )
 
+// Paths resolved by Setup. ConfigDir holds config.yaml and the images, DataDir
+// the image generations and machine disks.
 var (
 	HomeDir             string
 	ConfigDir           string
@@ -26,28 +31,35 @@ var (
 	DisksDir            string
 )
 
+// MachineTemplate is the libvirt domain XML template machines are defined from.
+//
 //go:embed libvirt-linux.xml.gotmpl
 var MachineTemplate string
 
-// Base filename of the config file, e.g. "config.yaml"
+// configFileName is the base name of the config file.
 const configFileName = "config.yaml"
 
-// Absolute path to the config file
+// configFilePath is the absolute path to the config file, set by setupDirs.
 var configFilePath string
 
+// CurrentConfig is the loaded configuration, set by Setup.
 var CurrentConfig *Config
 
+// File names of a machine's disks and of an image generation's base disk.
 const (
 	DiskOverlayName  = "overlay.qcow2"
 	DiskDataName     = "data.qcow2"
 	DiskBaseFileName = "nixos.qcow2"
 )
 
+// Setup resolves the paths and loads the config file. It must run before
+// anything else uses this package.
 func Setup() {
 	setupDirs()
 	loadConfig()
 }
 
+// setupDirs resolves the config and data directories of the current user.
 func setupDirs() {
 	var err error
 	HomeDir, err = os.UserHomeDir()
@@ -73,6 +85,8 @@ func setupDirs() {
 	configFilePath = filepath.Join(ConfigDir, configFileName)
 }
 
+// userDataDir returns the base data directory: XDG_DATA_HOME or ~/.local/share
+// on Linux, the user config directory on macOS.
 func userDataDir(home string) (string, error) {
 	if runtime.GOOS == "darwin" {
 		return os.UserConfigDir()

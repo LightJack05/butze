@@ -8,6 +8,7 @@ import (
 	"github.com/LightJack05/butze/util"
 )
 
+// Delete removes a generation. It doesn't check whether a machine still uses it.
 func Delete(image, generation string) error {
 	if err := images.ValidateImageName(image); err != nil {
 		return fmt.Errorf("invalid image name: %q: %w", image, err)
@@ -30,6 +31,7 @@ func Delete(image, generation string) error {
 	return nil
 }
 
+// DeleteAll removes all valid generations of an image.
 func DeleteAll(image string) error {
 	if err := images.ValidateImageName(image); err != nil {
 		return fmt.Errorf("invalid image name: %q: %w", image, err)

@@ -1,3 +1,5 @@
+// Package generation manages image generations: the built disk images of an
+// image, one directory per build, named after its Unix timestamp.
 package generation
 
 import (
@@ -9,6 +11,8 @@ import (
 	"github.com/LightJack05/butze/images"
 )
 
+// List returns the valid generations of an image, skipping invalid ones with a
+// warning.
 func List(image string) ([]string, error) {
 	if err := images.ValidateImageName(image); err != nil {
 		return nil, fmt.Errorf("invalid image name: %q: %w", image, err)
@@ -39,6 +43,7 @@ func List(image string) ([]string, error) {
 	return generations, nil
 }
 
+// isValidGeneration reports whether the generation directory contains a base disk.
 func isValidGeneration(path string) (bool, error) {
 	imageDirEntries, err := os.ReadDir(path)
 	if err != nil {

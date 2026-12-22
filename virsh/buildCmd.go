@@ -1,3 +1,4 @@
+// Package virsh runs virsh commands and defines butze's libvirt metadata.
 package virsh
 
 import (
@@ -7,6 +8,7 @@ import (
 	"github.com/LightJack05/butze/util"
 )
 
+// NewVirshCmd returns a virsh command with the given arguments.
 func NewVirshCmd(argv ...string) *exec.Cmd {
 	cmd := exec.Command("virsh", argv...)
 	return cmd

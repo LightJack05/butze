@@ -9,13 +9,16 @@ import (
 	"github.com/LightJack05/butze/virsh"
 )
 
+// Power states of a machine, as reported by virsh domstate.
 const (
 	MachinePowerStateRunning MachinePowerState = "running"
 	MachinePowerStateOff     MachinePowerState = "shut off"
 )
 
+// MachinePowerState is a machine's power state, as reported by virsh domstate.
 type MachinePowerState string
 
+// MachineState is the current state of a machine.
 type MachineState struct {
 	Name       string
 	PowerState MachinePowerState
@@ -23,6 +26,8 @@ type MachineState struct {
 	Metadata   virsh.MachineMetadata
 }
 
+// Stat returns the current state of the machine, which must exist and be
+// managed by butze.
 func Stat(name string) (*MachineState, error) {
 	exists, err := Exists(name)
 	if err != nil {
@@ -58,6 +63,8 @@ func doStat(name string) (*MachineState, error) {
 	return state, nil
 }
 
+// getVmIPs returns the machine's IPv4 addresses as reported by the guest agent,
+// or none if the agent isn't reachable.
 func getVmIPs(name string) ([]string, error) {
 	out, err := virsh.ExecDirectOutput(false, "domifaddr", "--source", "agent", name)
 	if err != nil {
@@ -104,6 +111,7 @@ func parseIfAddr(s string) (netip.Addr, bool) {
 	return addr, err == nil
 }
 
+// getVmMetadata returns the butze metadata of the machine.
 func getVmMetadata(name string) (*virsh.MachineMetadata, error) {
 	out, err := virsh.ExecDirectOutput(true, "metadata", name, virsh.MetadataNamespace)
 	if err != nil {

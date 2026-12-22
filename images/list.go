@@ -1,3 +1,5 @@
+// Package images finds image configurations (Nix flakes) and builds them into
+// generations.
 package images
 
 import (
@@ -9,6 +11,8 @@ import (
 	"github.com/LightJack05/butze/config"
 )
 
+// List returns the valid images: directories in ImagesDir with a valid name and
+// a flake.nix. Other entries are skipped with a warning.
 func List() ([]string, error) {
 	var validImages []string
 	dirEntries, err := os.ReadDir(config.ImagesDir)
@@ -29,6 +33,7 @@ func List() ([]string, error) {
 	return validImages, nil
 }
 
+// Exists reports whether name is a valid image.
 func Exists(name string) (bool, error) {
 	images, err := List()
 	if err != nil {
@@ -40,6 +45,7 @@ func Exists(name string) (bool, error) {
 	return true, nil
 }
 
+// isValidImage reports whether the entry is a valid image, warning if it isn't.
 func isValidImage(dirEntry os.DirEntry) (bool, error) {
 	if err := ValidateImageName(dirEntry.Name()); err != nil {
 		// %q so a hostile name can't inject terminal escape sequences.

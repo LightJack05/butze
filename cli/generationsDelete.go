@@ -9,6 +9,7 @@ import (
 	"github.com/LightJack05/butze/util"
 )
 
+// Validate requires exactly one of --all or a generation name.
 func (c *GenerationsDeleteCmd) Validate() error {
 	switch {
 	case c.All && c.Generation != "":
@@ -19,6 +20,7 @@ func (c *GenerationsDeleteCmd) Validate() error {
 	return nil
 }
 
+// isDeleteAllowed reports whether no machine uses the generation.
 func isDeleteAllowed(image, generation string) (bool, error) {
 	machines, err := machine.Filter(&machine.MachineFilterCriteria{Image: &image, Generation: &generation})
 	if err != nil {
@@ -27,6 +29,8 @@ func isDeleteAllowed(image, generation string) (bool, error) {
 	return len(machines) < 1, nil
 }
 
+// Run deletes the requested generation(s) after checking they are unused and
+// asking for confirmation.
 func (c *GenerationsDeleteCmd) Run() error {
 	if c.All {
 		if err := deleteAllGenerations(c); err != nil {
@@ -58,6 +62,8 @@ func (c *GenerationsDeleteCmd) Run() error {
 	return nil
 }
 
+// deleteAllGenerations deletes all generations of the image, if none of them is
+// in use.
 func deleteAllGenerations(c *GenerationsDeleteCmd) error {
 	generations, err := generation.List(c.Image)
 	if err != nil {

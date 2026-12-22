@@ -6,6 +6,8 @@ import (
 	"os"
 )
 
+// EnsureDir creates path and its parents if it doesn't exist, and fails if it
+// exists but isn't a directory.
 func EnsureDir(path string) error {
 	file, err := os.Stat(path)
 	if err != nil {
