@@ -61,6 +61,8 @@ func createMachine(name string, c *MachineCreateCmd, dirMounts []machine.VMDirec
 			Init:            base64.StdEncoding.EncodeToString([]byte(c.Init)),
 			MountProvider:   config.MountProvider(c.MountProvider),
 			DirMounts:       dirMounts,
+			MountUID:        uint32(config.CurrentConfig.VMDefaults.MountUID),
+			MountGID:        uint32(config.CurrentConfig.VMDefaults.MountGID),
 		},
 	}
 
@@ -79,6 +81,12 @@ func generateMachineTemplateData(c *machine.MachineDefinition) {
 	}
 	fstabExtra := strings.Join(fstabEntries, "\n")
 	c.TemplateInputs.FstabExtra = base64.StdEncoding.EncodeToString([]byte(fstabExtra))
+
+	// virtiofsd runs in a user namespace; map the host user to the configured
+	// guest owner so mounted files belong to that user instead of root.
+	if len(c.Config.DirMounts) > 0 && c.Config.MountProvider == config.MountProviderVirtiofs {
+		c.TemplateInputs.MountIDMap = machine.BuildMountIDMap(c.Config.MountUID, c.Config.MountGID)
+	}
 }
 
 func assembleDirectoryFstabEntry(provider config.MountProvider, mount *machine.VMDirectoryMount) string {

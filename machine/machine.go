@@ -24,6 +24,8 @@ type MachineDefinition struct {
 
 type MachineTemplateInputs struct {
 	FstabExtra string
+	// ID mapping for virtiofs mounts, nil when not needed.
+	MountIDMap *IDMap
 }
 
 type MachineConfig struct {
@@ -39,6 +41,9 @@ type MachineConfig struct {
 	Init            string
 	MountProvider   config.MountProvider
 	DirMounts       []VMDirectoryMount
+	// Guest UID/GID that owns the directory mounts.
+	MountUID uint32
+	MountGID uint32
 }
 
 type VMDirectoryMount struct {

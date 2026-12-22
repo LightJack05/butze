@@ -32,6 +32,9 @@ func validateConfig(config *Config) {
 	validateVMDefaults(&config.VMDefaults)
 }
 
+// maxID is the largest valid UID/GID; 2^32-1 is reserved as invalid.
+const maxID = 1<<32 - 2
+
 func validateVMDefaults(d *VMDefaults) {
 	if d.Image == "" {
 		panic(fmt.Errorf("invalid config value for 'vm_defaults.image': must not be empty"))
@@ -45,6 +48,12 @@ func validateVMDefaults(d *VMDefaults) {
 	case MountProviderVirtiofs, MountProvider9p:
 	default:
 		panic(fmt.Errorf("invalid config value for 'vm_defaults.mount_provider': '%s': must be one of: 'virtiofs', '9p'", d.MountProvider))
+	}
+	if d.MountUID < 0 || d.MountUID > maxID {
+		panic(fmt.Errorf("invalid config value for 'vm_defaults.mount_uid': %d: must be between 0 and %d", d.MountUID, maxID))
+	}
+	if d.MountGID < 0 || d.MountGID > maxID {
+		panic(fmt.Errorf("invalid config value for 'vm_defaults.mount_gid': %d: must be between 0 and %d", d.MountGID, maxID))
 	}
 	if d.CPUCores <= 0 {
 		panic(fmt.Errorf("invalid config value for 'vm_defaults.cpu_cores': %d: must be greater than 0", d.CPUCores))

@@ -74,9 +74,20 @@
 
     <!-- Dir Mounts: target dir is the mount tag the guest's fstab.extra references -->
     {{- range .Config.DirMounts }}
-    <filesystem type='mount' accessmode='passthrough'>
+    <!-- virtiofs only supports passthrough; 9p uses squash so unprivileged qemu ignores failing chowns -->
+    <filesystem type='mount' accessmode='{{ if eq $.Config.MountProvider "virtiofs" }}passthrough{{ else }}squash{{ end }}'>
       {{- if eq $.Config.MountProvider "virtiofs" }}
       <driver type='virtiofs'/>
+      {{- with $.TemplateInputs.MountIDMap }}
+      <idmap>
+        {{- range .UID }}
+        <uid start='{{ .Start }}' target='{{ .Target }}' count='{{ .Count }}'/>
+        {{- end }}
+        {{- range .GID }}
+        <gid start='{{ .Start }}' target='{{ .Target }}' count='{{ .Count }}'/>
+        {{- end }}
+      </idmap>
+      {{- end }}
       {{- end }}
       <source dir='{{ html .SourcePath }}'/>
       <target dir='{{ .GetLabel }}'/>
