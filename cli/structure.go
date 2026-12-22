@@ -35,6 +35,7 @@ type MachineCreateCmd struct {
 	Cores          int      `help:"Number of CPU Cores to assign to the VM (default: vm_defaults.cpu_cores, 2)."`
 	DataDiskSizeGB int      `help:"GB of space to allocate for the machine's data disk (thin-provisioned, default: vm_defaults.data_disk_size_gb, 10)."`
 	Init           string   `help:"Script to execute once the machine starts up."`
+	DirMounts      []string `short:"m" help:"Directories to mount into the VM, format: <host-path>:<vm-path>[:ro,rw] (default ro)"`
 }
 
 type MachineListCmd struct {

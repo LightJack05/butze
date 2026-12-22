@@ -60,7 +60,9 @@ type VMDefaults struct {
 	DataDiskSizeGB    int64         `yaml:"data_disk_size_gb"`
 	NestedVirtEnabled bool          `yaml:"nested_virt_enabled"`
 	DirMounts         []string      `yaml:"dir_mounts"`
-	BindMounts        []string      `yaml:"bind_mounts"`
+	// Guest UID/GID that owns directory mounts (virtiofs only).
+	MountUID int64 `yaml:"mount_uid"`
+	MountGID int64 `yaml:"mount_gid"`
 }
 
 func NewConfig() *Config {
@@ -75,7 +77,8 @@ func NewConfig() *Config {
 			DataDiskSizeGB:    10,
 			NestedVirtEnabled: false,
 			DirMounts:         nil,
-			BindMounts:        nil,
+			MountUID:          1000,
+			MountGID:          1000,
 		},
 	}
 }

@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"strings"
 	"sync"
 
 	"github.com/LightJack05/butze/config"
@@ -20,12 +21,16 @@ func (c *MachineCreateCmd) Run() error {
 	if err := validateRequest(c); err != nil {
 		return fmt.Errorf("request is invalid: %w", err)
 	}
+	dirMounts, err := machine.ParseDirMounts(c.DirMounts)
+	if err != nil {
+		return fmt.Errorf("request is invalid: %w", err)
+	}
 
 	var wg sync.WaitGroup
 	createErrors := make(chan error, len(c.Names))
 	for _, name := range c.Names {
 		wg.Go(func() {
-			createErrors <- createMachine(name, c)
+			createErrors <- createMachine(name, c, dirMounts)
 		})
 	}
 	wg.Wait()
@@ -38,33 +43,74 @@ func (c *MachineCreateCmd) Run() error {
 	return errors.Join(errs...)
 }
 
-func createMachine(name string, c *MachineCreateCmd) error {
+func createMachine(name string, c *MachineCreateCmd, dirMounts []machine.VMDirectoryMount) error {
 	machineDefinition := &machine.MachineDefinition{
 		Metadata: virsh.MachineMetadata{
 			Image:      c.Image,
 			Generation: c.Generation,
 		},
 		Config: machine.MachineConfig{
-			DomainType:        config.DomainType(c.Hypervisor),
-			Name:              name,
-			MemoryMB:          int64(c.MemoryMB),
-			CPUCores:          int64(c.Cores),
-			BackingDiskPath:   images.GetMachineBackingPath(c.Image, c.Generation),
-			OverlayDiskPath:   machine.GetMachineOverlayPath(name),
-			DataDiskPath:      machine.GetMachineDataDiskPath(name),
-			DataDiskSizeGB:    int64(c.DataDiskSizeGB),
-			Init:              base64.StdEncoding.EncodeToString([]byte(c.Init)),
-			MountProvider:     config.MountProvider(c.MountProvider),
-			DirMounts:         []machine.VMDirectoryMount{},
-			BindMounts:        []machine.VMBindMount{},
+			DomainType:      config.DomainType(c.Hypervisor),
+			Name:            name,
+			MemoryMB:        int64(c.MemoryMB),
+			CPUCores:        int64(c.Cores),
+			BackingDiskPath: images.GetMachineBackingPath(c.Image, c.Generation),
+			OverlayDiskPath: machine.GetMachineOverlayPath(name),
+			DataDiskPath:    machine.GetMachineDataDiskPath(name),
+			DataDiskSizeGB:  int64(c.DataDiskSizeGB),
+			Init:            base64.StdEncoding.EncodeToString([]byte(c.Init)),
+			MountProvider:   config.MountProvider(c.MountProvider),
+			DirMounts:       dirMounts,
+			MountUID:        uint32(config.CurrentConfig.VMDefaults.MountUID),
+			MountGID:        uint32(config.CurrentConfig.VMDefaults.MountGID),
 		},
 	}
+
+	generateMachineTemplateData(machineDefinition)
 
 	if err := machine.Create(machineDefinition); err != nil {
 		return fmt.Errorf("creating machine %q failed: %w", name, err)
 	}
 	return nil
 }
+
+func generateMachineTemplateData(c *machine.MachineDefinition) {
+	fstabEntries := make([]string, 0, len(c.Config.DirMounts))
+	for _, dirMount := range c.Config.DirMounts {
+		fstabEntries = append(fstabEntries, assembleDirectoryFstabEntry(c.Config.MountProvider, &dirMount))
+	}
+	fstabExtra := strings.Join(fstabEntries, "\n")
+	c.TemplateInputs.FstabExtra = base64.StdEncoding.EncodeToString([]byte(fstabExtra))
+
+	// virtiofsd runs in a user namespace; map the host user to the configured
+	// guest owner so mounted files belong to that user instead of root.
+	if len(c.Config.DirMounts) > 0 && c.Config.MountProvider == config.MountProviderVirtiofs {
+		c.TemplateInputs.MountIDMap = machine.BuildMountIDMap(c.Config.MountUID, c.Config.MountGID)
+	}
+}
+
+func assembleDirectoryFstabEntry(provider config.MountProvider, mount *machine.VMDirectoryMount) string {
+	label := mount.GetLabel()
+	var opts string
+	switch provider {
+	case config.MountProviderVirtiofs:
+		opts = "nofail"
+	case config.MountProvider9p:
+		opts = "nofail,trans=virtio,version=9p2000.L,msize=1048576"
+	default:
+		panic(fmt.Sprintf("expected mount provider to be one of 'virtiofs', '9p'; got: %q", provider))
+	}
+	if mount.ReadOnly {
+		opts += ",ro"
+	} else {
+		opts += ",rw"
+	}
+
+	return fmt.Sprintf("%s %s %s %s 0 0", label, fstabEscaper.Replace(mount.DestinationPath), provider, opts)
+}
+
+// fstabEscaper escapes characters that would otherwise split an fstab field.
+var fstabEscaper = strings.NewReplacer(`\`, `\134`, " ", `\040`, "\t", `\011`)
 
 func fillRequestDefaults(c *MachineCreateCmd) error {
 	defaults := config.CurrentConfig.VMDefaults
@@ -96,6 +142,9 @@ func fillRequestDefaults(c *MachineCreateCmd) error {
 	if c.Hypervisor == "" {
 		c.Hypervisor = string(defaults.DomainType)
 	}
+	if len(c.DirMounts) == 0 {
+		c.DirMounts = defaults.DirMounts
+	}
 	return nil
 }
 
@@ -104,6 +153,12 @@ func validateRequest(c *MachineCreateCmd) error {
 		if err := machine.ValidateMachineName(name); err != nil {
 			return fmt.Errorf("invalid machine name: %q: %w", name, err)
 		}
+	}
+
+	switch config.MountProvider(c.MountProvider) {
+	case config.MountProviderVirtiofs, config.MountProvider9p:
+	default:
+		return fmt.Errorf("invalid mount provider %q: must be one of 'virtiofs', '9p'", c.MountProvider)
 	}
 
 	exists, err := generation.Exists(c.Image, c.Generation)
