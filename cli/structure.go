@@ -36,6 +36,7 @@ type MachineCreateCmd struct {
 	DataDiskSizeGB int      `help:"GB of space to allocate for the machine's data disk (thin-provisioned, default: vm_defaults.data_disk_size_gb, 10)."`
 	Init           string   `help:"Script to execute once the machine starts up."`
 	DirMounts      []string `short:"m" help:"Directories to mount into the VM, format: <host-path>:<vm-path>[:ro,rw] (default ro)"`
+	Bridge         string   `help:"Host bridge to attach the VM's network interface to (default: vm_defaults.network_bridge, 'virbr0')."`
 }
 
 type MachineListCmd struct {

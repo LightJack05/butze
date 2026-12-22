@@ -44,6 +44,8 @@ type MachineConfig struct {
 	// Guest UID/GID that owns the directory mounts.
 	MountUID uint32
 	MountGID uint32
+	// Host bridge the network interface is attached to.
+	NetworkBridge string
 }
 
 type VMDirectoryMount struct {

@@ -65,6 +65,9 @@ type VMDefaults struct {
 	// Guest UID/GID that owns directory mounts (virtiofs only).
 	MountUID int64 `yaml:"mount_uid"`
 	MountGID int64 `yaml:"mount_gid"`
+	// Host bridge the VM's network interface is attached to via
+	// qemu-bridge-helper. It must be allowed in the helper's bridge.conf.
+	NetworkBridge string `yaml:"network_bridge"`
 }
 
 func NewConfig() *Config {
@@ -82,6 +85,7 @@ func NewConfig() *Config {
 			DirMounts:         nil,
 			MountUID:          1000,
 			MountGID:          1000,
+			NetworkBridge:     "virbr0",
 		},
 	}
 }

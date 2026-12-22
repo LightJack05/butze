@@ -69,6 +69,7 @@ func createMachine(name string, c *MachineCreateCmd, dirMounts []machine.VMDirec
 			DirMounts:       dirMounts,
 			MountUID:        uint32(config.CurrentConfig.VMDefaults.MountUID),
 			MountGID:        uint32(config.CurrentConfig.VMDefaults.MountGID),
+			NetworkBridge:   c.Bridge,
 		},
 	}
 
@@ -151,6 +152,9 @@ func fillRequestDefaults(c *MachineCreateCmd) error {
 	if len(c.DirMounts) == 0 {
 		c.DirMounts = defaults.DirMounts
 	}
+	if c.Bridge == "" {
+		c.Bridge = defaults.NetworkBridge
+	}
 	return nil
 }
 
@@ -175,6 +179,9 @@ func validateRequest(c *MachineCreateCmd) error {
 	}
 	if err := config.ValidatePositive(int64(c.DataDiskSizeGB)); err != nil {
 		return fmt.Errorf("invalid value for --data-disk-size-gb: %w", err)
+	}
+	if err := config.ValidateNetworkBridge(c.Bridge); err != nil {
+		return fmt.Errorf("invalid value for --bridge: %w", err)
 	}
 
 	exists, err := generation.Exists(c.Image, c.Generation)

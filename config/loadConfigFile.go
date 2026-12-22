@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"os"
+	"regexp"
 	"strings"
 
 	"go.yaml.in/yaml/v3"
@@ -68,6 +69,9 @@ func validateVMDefaults(d *VMDefaults) {
 	if err := ValidatePositive(d.DataDiskSizeGB); err != nil {
 		panic(fmt.Errorf("invalid config value for 'vm_defaults.data_disk_size_gb': %w", err))
 	}
+	if err := ValidateNetworkBridge(d.NetworkBridge); err != nil {
+		panic(fmt.Errorf("invalid config value for 'vm_defaults.network_bridge': %w", err))
+	}
 }
 
 // The validators below are shared by the config file and the CLI flags that
@@ -89,6 +93,19 @@ func ValidateMountProvider(p MountProvider) error {
 		return nil
 	}
 	return fmt.Errorf("'%s': must be one of: 'virtiofs', '9p'", p)
+}
+
+// validNetworkBridge is a conservative subset of Linux interface names, which
+// are at most 15 bytes long. It also keeps the name safe to put into the
+// domain XML unescaped.
+var validNetworkBridge = regexp.MustCompile(`^[A-Za-z0-9_.-]{1,15}$`)
+
+// ValidateNetworkBridge reports whether name is usable as a bridge name.
+func ValidateNetworkBridge(name string) error {
+	if !validNetworkBridge.MatchString(name) {
+		return fmt.Errorf("'%s': must match regex %s", name, validNetworkBridge)
+	}
+	return nil
 }
 
 // ValidatePositive reports whether n is greater than 0, as required for
