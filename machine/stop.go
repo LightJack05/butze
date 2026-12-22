@@ -18,12 +18,19 @@ func Stop(name string) error {
 	return nil
 }
 
+// ForceStop kills the domain. It deliberately skips the power state check, so
+// it also works on paused or crashed machines; virsh reports the error if the
+// machine is not active at all.
 func ForceStop(name string) error {
-	if err := preStopCheck(name); err != nil {
-		return fmt.Errorf("condition failed: %w", err)
+	exists, err := Exists(name)
+	if err != nil {
+		return fmt.Errorf("cannot ensure machine exists: %w", err)
+	}
+	if !exists {
+		return fmt.Errorf("machine does not exist.")
 	}
 
-	err := virsh.ExecDirect(true, "destroy", name)
+	err = virsh.ExecDirect(true, "destroy", name)
 	if err != nil {
 		return fmt.Errorf("virsh failed (see output above for details): %w", err)
 	}
