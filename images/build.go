@@ -168,12 +168,9 @@ plain:
 func runBuildCommand(cmd *exec.Cmd) error {
 	cmd.Stderr = os.Stderr
 	cmd.Stdout = os.Stdout
-	err := cmd.Run()
-	if err != nil {
-		return fmt.Errorf("image derivation build process failed: %w", err)
-	}
-	if cmd.ProcessState.ExitCode() != 0 {
-		return fmt.Errorf("build process exited with non-zero exit code (see output above for details).")
+	// Run returns an *exec.ExitError on a non-zero exit, so no separate exit code check is needed.
+	if err := cmd.Run(); err != nil {
+		return fmt.Errorf("image derivation build process failed (see output above for details): %w", err)
 	}
 	return nil
 }
