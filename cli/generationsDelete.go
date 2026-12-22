@@ -35,7 +35,7 @@ func (c *GenerationsDeleteCmd) Run() error {
 		return nil
 	}
 	if !c.NoConfirm {
-		if !util.IsUserYesNo("Are you sure you want to delete generation %q for image %q? [Y/n] ", c.Generation, c.Image) {
+		if !util.IsUserYesNoDefaultNo("Are you sure you want to delete generation %q for image %q? [y/N] ", c.Generation, c.Image) {
 			fmt.Println("Aborted.")
 			return nil
 		}
@@ -58,7 +58,7 @@ func (c *GenerationsDeleteCmd) Run() error {
 
 func deleteAllGenerations(c *GenerationsDeleteCmd) error {
 	if !c.NoConfirm {
-		if !util.IsUserYesNo("Are you sure you want to delete ALL generations for image %q? [Y/n] ", c.Image) {
+		if !util.IsUserYesNoDefaultNo("Are you sure you want to delete ALL generations for image %q? [y/N] ", c.Image) {
 			fmt.Println("Aborted.")
 			return nil
 		}

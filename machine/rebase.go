@@ -16,7 +16,7 @@ func Rebase(machineName, imageName, generationName string, noconfirm bool) error
 	if noconfirm {
 		return rebaseMachine(machineName, imageName, generationName)
 	}
-	ok := util.IsUserYesNo("CAUTION: Rebasing the machine will IRREVOCABLY delete contents of / outside of /data. Continue? [Y/n] ")
+	ok := util.IsUserYesNoDefaultNo("CAUTION: Rebasing the machine will IRREVOCABLY delete contents of / outside of /data. Continue? [y/N] ")
 	if !ok {
 		fmt.Println("Aborted.")
 		os.Exit(1)

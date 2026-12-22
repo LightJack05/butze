@@ -7,12 +7,27 @@ import (
 	"strings"
 )
 
-func IsUserYesNo(questionFormat string, args ...any) bool {
+// IsUserYesNoDefaultYes asks a yes/no question; an empty answer counts as yes.
+// The question should end in "[Y/n] ".
+func IsUserYesNoDefaultYes(questionFormat string, args ...any) bool {
+	return askYesNo(true, questionFormat, args...)
+}
+
+// IsUserYesNoDefaultNo asks a yes/no question; an empty answer counts as no.
+// Use it for destructive operations. The question should end in "[y/N] ".
+func IsUserYesNoDefaultNo(questionFormat string, args ...any) bool {
+	return askYesNo(false, questionFormat, args...)
+}
+
+func askYesNo(defaultAnswer bool, questionFormat string, args ...any) bool {
 	fmt.Printf(questionFormat, args...)
 	answer, _ := bufio.NewReader(os.Stdin).ReadString('\n')
-	answer = strings.ToLower(strings.TrimSpace(answer))
-	if answer != "" && answer != "y" && answer != "yes" {
+	switch strings.ToLower(strings.TrimSpace(answer)) {
+	case "":
+		return defaultAnswer
+	case "y", "yes":
+		return true
+	default:
 		return false
 	}
-	return true
 }
