@@ -34,19 +34,21 @@ func (c *GenerationsDeleteCmd) Run() error {
 		}
 		return nil
 	}
-	if !c.NoConfirm {
-		if !util.IsUserYesNoDefaultNo("Are you sure you want to delete generation %q for image %q? [y/N] ", c.Generation, c.Image) {
-			util.Progress("Aborted.")
-			return nil
-		}
-	}
-
+	// Check before asking, so the user isn't asked to confirm a delete that
+	// would be refused anyway.
 	ok, err := isDeleteAllowed(c.Image, c.Generation)
 	if err != nil {
 		return fmt.Errorf("failed to check whether generation can be deleted: %w", err)
 	}
 	if !ok {
 		return fmt.Errorf("generation %q of image %q is in use, refusing to delete it.", c.Generation, c.Image)
+	}
+
+	if !c.NoConfirm {
+		if !util.IsUserYesNoDefaultNo("Are you sure you want to delete generation %q for image %q? [y/N] ", c.Generation, c.Image) {
+			util.Progress("Aborted.")
+			return nil
+		}
 	}
 
 	if err := generation.Delete(c.Image, c.Generation); err != nil {
@@ -57,13 +59,6 @@ func (c *GenerationsDeleteCmd) Run() error {
 }
 
 func deleteAllGenerations(c *GenerationsDeleteCmd) error {
-	if !c.NoConfirm {
-		if !util.IsUserYesNoDefaultNo("Are you sure you want to delete ALL generations for image %q? [y/N] ", c.Image) {
-			util.Progress("Aborted.")
-			return nil
-		}
-	}
-
 	generations, err := generation.List(c.Image)
 	if err != nil {
 		return fmt.Errorf("unable to validate delete request: list generations: %w", err)
@@ -75,6 +70,15 @@ func deleteAllGenerations(c *GenerationsDeleteCmd) error {
 		}
 		if !ok {
 			return fmt.Errorf("generation %q of image %q is in use, refusing to delete it.", gen, c.Image)
+		}
+	}
+
+	// Asked only after the in-use checks, so the user isn't asked to confirm
+	// a delete that would be refused anyway.
+	if !c.NoConfirm {
+		if !util.IsUserYesNoDefaultNo("Are you sure you want to delete ALL generations for image %q? [y/N] ", c.Image) {
+			util.Progress("Aborted.")
+			return nil
 		}
 	}
 
