@@ -16,8 +16,8 @@ type MachineCmd struct {
 }
 
 type ImageCmd struct {
-	List  ImageListCmd   `cmd:"" help:"List image configurations found."`
-	Build ImageUpdateCmd `cmd:"" help:"Update an image and create a new generation."`
+	List  ImageListCmd  `cmd:"" help:"List image configurations found."`
+	Build ImageBuildCmd `cmd:"" help:"Update an image and create a new generation."`
 }
 
 type GenerationsCmd struct {
@@ -70,7 +70,7 @@ type GenerationsListCmd struct {
 	Image string `arg:"" help:"The image to list generations for."`
 }
 
-type ImageUpdateCmd struct {
+type ImageBuildCmd struct {
 	Quiet bool   `short:"q" help:"only output the final generation into stdout"`
 	Image string `arg:"" help:"the image to build"`
 }
