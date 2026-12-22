@@ -49,26 +49,40 @@ func Build(imageName string) (generation string, err error) {
 	// Remove the generation directory unless the build produced a usable disk,
 	// so failed or interrupted builds don't linger as invalid generations.
 	// Deferred after stop() so it runs while signals are still trapped.
+	// Also removes the build's scratch space (e.g. the host-mode temp dir,
+	// whose result symlink would otherwise pin the image as a nix GC root).
+	var tmp string
 	defer func() {
 		if err == nil {
 			if _, statErr := os.Stat(filepath.Join(imageDestination, config.DiskBaseFileName)); statErr != nil {
 				err = fmt.Errorf("unable to build image %s: build did not produce %s: %w", imageName, config.DiskBaseFileName, statErr)
 			}
 		}
+		cleanupErr := removeBuildTempDir(tmp)
 		if err == nil {
+			// The image itself is fine, so don't fail the build over leftover scratch space.
+			if cleanupErr != nil {
+				fmt.Fprintf(os.Stderr, "WARNING: %v\n", cleanupErr)
+			}
 			// Print the generation so another program can use it.
 			fmt.Printf("%s\n", timestamp)
 			return
+		}
+		if cleanupErr != nil {
+			err = fmt.Errorf("%w (additionally, %w)", err, cleanupErr)
 		}
 		generation = ""
 		if rmErr := os.RemoveAll(imageDestination); rmErr != nil {
 			err = fmt.Errorf("%w (additionally, failed to clean up incomplete image generation %s: %w)", err, imageDestination, rmErr)
 		}
 	}()
-	command, err := constructBuildCommand(ctx, imageSource, imageDestination)
-	if err != nil {
-		return "", fmt.Errorf("failed to build image: %w", err)
+	if config.CurrentConfig.BuilderMode == config.BuilderModeHost {
+		tmp, err = os.MkdirTemp(os.TempDir(), "butze-build")
+		if err != nil {
+			return "", fmt.Errorf("failed to create temporary directory for build: %w", err)
+		}
 	}
+	command := constructBuildCommand(ctx, imageSource, imageDestination, tmp)
 
 	if err := runBuildCommand(command); err != nil {
 		return "", fmt.Errorf("unable to build image %s: %w", imageName, err)
@@ -98,7 +112,20 @@ func getImageDestination(imageName, timestamp string) string {
 	return filepath.Join(config.ImageGenerationsDir, imageName, timestamp)
 }
 
-func constructBuildCommand(ctx context.Context, imagePath, destinationPath string) (*exec.Cmd, error) {
+// removeBuildTempDir removes the host-mode temp build directory, if one was created.
+func removeBuildTempDir(tmp string) error {
+	if tmp == "" {
+		return nil
+	}
+	if err := os.RemoveAll(tmp); err != nil {
+		return fmt.Errorf("failed to remove temporary build directory %s: %w", tmp, err)
+	}
+	return nil
+}
+
+// constructBuildCommand returns the build command. tmp is the temp build
+// directory and is only used in host mode.
+func constructBuildCommand(ctx context.Context, imagePath, destinationPath, tmp string) *exec.Cmd {
 	var containerTool string
 	switch config.CurrentConfig.BuilderMode {
 	case config.BuilderModeDocker:
@@ -129,17 +156,12 @@ container:
 		cmd.Cancel = func() error {
 			return exec.Command(containerTool, "kill", containerName).Run()
 		}
-		return cmd, nil
+		return cmd
 	}
 plain:
-	// temp dir to build in
-	tmp, err := os.MkdirTemp(os.TempDir(), "butze-build")
-	if err != nil {
-		return nil, fmt.Errorf("failed to create temporary directory for build: %w", err)
-	}
 	cmd := exec.CommandContext(ctx, "sh", "-c", plainBuildScript, "butze-build", imagePath, destinationPath)
 	cmd.Env = append(os.Environ(), "tmp="+tmp)
-	return cmd, nil
+	return cmd
 }
 
 func runBuildCommand(cmd *exec.Cmd) error {
