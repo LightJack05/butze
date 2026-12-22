@@ -3,6 +3,8 @@ package virsh
 import (
 	"os"
 	"os/exec"
+
+	"github.com/LightJack05/butze/util"
 )
 
 func NewVirshCmd(argv ...string) *exec.Cmd {
@@ -10,28 +12,21 @@ func NewVirshCmd(argv ...string) *exec.Cmd {
 	return cmd
 }
 
-func Exec(cmd *exec.Cmd) error {
-	return cmd.Run()
-}
-func ExecOutput(cmd *exec.Cmd) ([]byte, error) {
-	return cmd.Output()
-}
-
+// ExecDirect runs virsh, forwarding its output if forwardOutput is set.
 func ExecDirect(forwardOutput bool, argv ...string) error {
 	cmd := NewVirshCmd(argv...)
 	if forwardOutput {
 		cmd.Stdin = os.Stdin
-		cmd.Stdout = os.Stdout
-		cmd.Stderr = os.Stderr
 	}
-	return Exec(cmd)
+	return util.RunCmd(cmd, forwardOutput, forwardOutput)
 }
 
+// ExecDirectOutput runs virsh and returns its stdout, forwarding its stderr if
+// forwardErrorOutput is set.
 func ExecDirectOutput(forwardErrorOutput bool, argv ...string) ([]byte, error) {
 	cmd := NewVirshCmd(argv...)
 	if forwardErrorOutput {
 		cmd.Stdin = os.Stdin
-		cmd.Stderr = os.Stderr
 	}
-	return ExecOutput(cmd)
+	return util.OutputCmd(cmd, forwardErrorOutput)
 }

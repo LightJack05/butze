@@ -166,10 +166,10 @@ plain:
 }
 
 func runBuildCommand(cmd *exec.Cmd) error {
-	cmd.Stderr = os.Stderr
-	cmd.Stdout = os.Stdout
 	// Run returns an *exec.ExitError on a non-zero exit, so no separate exit code check is needed.
-	if err := cmd.Run(); err != nil {
+	// Only stderr is forwarded (nix and podman/docker report progress there),
+	// so our stdout only carries the generation.
+	if err := util.RunCmd(cmd, false, true); err != nil {
 		return fmt.Errorf("image derivation build process failed (see output above for details): %w", err)
 	}
 	return nil

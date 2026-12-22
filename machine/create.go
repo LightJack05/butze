@@ -67,10 +67,8 @@ func defineVM(machine *MachineDefinition) error {
 	cmd := virsh.NewVirshCmd("-q", "define", "/dev/stdin")
 	xmlReader := strings.NewReader(machineXML)
 	cmd.Stdin = xmlReader
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
 
-	err = cmd.Run()
+	err = util.RunCmd(cmd, true, true)
 	if err != nil {
 		return fmt.Errorf("failed to define VM with virsh: %w", err)
 	}
