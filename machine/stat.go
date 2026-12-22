@@ -3,7 +3,7 @@ package machine
 import (
 	"encoding/xml"
 	"fmt"
-	"regexp"
+	"net/netip"
 	"strings"
 
 	"github.com/LightJack05/butze/virsh"
@@ -13,8 +13,6 @@ const (
 	MachinePowerStateRunning MachinePowerState = "running"
 	MachinePowerStateOff     MachinePowerState = "shut off"
 )
-
-var ipRegEx = regexp.MustCompile(`\b(?:\d{1,3}\.){3}\d{1,3}\b`)
 
 type MachinePowerState string
 
@@ -60,17 +58,45 @@ func getVmIPs(name string) ([]string, error) {
 	if err != nil {
 		return nil, nil
 	}
-	lines := strings.Split(string(out), "\n")
+	return parseDomIfAddr(string(out)), nil
+}
+
+// parseDomIfAddr extracts the guest's non-loopback IPv4 addresses from
+// 'virsh domifaddr' output, which looks like:
+//
+//	 Name       MAC address          Protocol     Address
+//	-------------------------------------------------------------------------------
+//	 lo         00:00:00:00:00:00    ipv4         127.0.0.1/8
+//	 -          -                    ipv6         ::1/128
+//	 enp1s0     52:54:00:12:34:56    ipv4         192.168.122.10/24
+func parseDomIfAddr(out string) []string {
 	ips := []string{}
-	for _, line := range lines {
-		if strings.Contains(line, "ipv4") && !strings.Contains(line, "lo") {
-			match := ipRegEx.FindString(line)
-			if match != "" {
-				ips = append(ips, match)
-			}
+	pastHeader := false
+	for line := range strings.Lines(out) {
+		if !pastHeader {
+			pastHeader = strings.HasPrefix(strings.TrimSpace(line), "---")
+			continue
 		}
+		fields := strings.Fields(line)
+		if len(fields) != 4 || fields[2] != "ipv4" {
+			continue
+		}
+		addr, ok := parseIfAddr(fields[3])
+		if !ok || !addr.Is4() || addr.IsLoopback() {
+			continue
+		}
+		ips = append(ips, addr.String())
 	}
-	return ips, nil
+	return ips
+}
+
+// parseIfAddr parses an address with or without a prefix length.
+func parseIfAddr(s string) (netip.Addr, bool) {
+	if prefix, err := netip.ParsePrefix(s); err == nil {
+		return prefix.Addr(), true
+	}
+	addr, err := netip.ParseAddr(s)
+	return addr, err == nil
 }
 
 func getVmMetadata(name string) (*virsh.MachineMetadata, error) {
