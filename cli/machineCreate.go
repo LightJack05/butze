@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"strings"
 	"sync"
 
 	"github.com/LightJack05/butze/config"
@@ -45,25 +46,50 @@ func createMachine(name string, c *MachineCreateCmd) error {
 			Generation: c.Generation,
 		},
 		Config: machine.MachineConfig{
-			DomainType:        config.DomainType(c.Hypervisor),
-			Name:              name,
-			MemoryMB:          int64(c.MemoryMB),
-			CPUCores:          int64(c.Cores),
-			BackingDiskPath:   images.GetMachineBackingPath(c.Image, c.Generation),
-			OverlayDiskPath:   machine.GetMachineOverlayPath(name),
-			DataDiskPath:      machine.GetMachineDataDiskPath(name),
-			DataDiskSizeGB:    int64(c.DataDiskSizeGB),
-			Init:              base64.StdEncoding.EncodeToString([]byte(c.Init)),
-			MountProvider:     config.MountProvider(c.MountProvider),
-			DirMounts:         []machine.VMDirectoryMount{},
-			BindMounts:        []machine.VMBindMount{},
+			DomainType:      config.DomainType(c.Hypervisor),
+			Name:            name,
+			MemoryMB:        int64(c.MemoryMB),
+			CPUCores:        int64(c.Cores),
+			BackingDiskPath: images.GetMachineBackingPath(c.Image, c.Generation),
+			OverlayDiskPath: machine.GetMachineOverlayPath(name),
+			DataDiskPath:    machine.GetMachineDataDiskPath(name),
+			DataDiskSizeGB:  int64(c.DataDiskSizeGB),
+			Init:            base64.StdEncoding.EncodeToString([]byte(c.Init)),
+			MountProvider:   config.MountProvider(c.MountProvider),
+			DirMounts:       []machine.VMDirectoryMount{},
 		},
 	}
+
+	generateMachineTemplateData(machineDefinition)
 
 	if err := machine.Create(machineDefinition); err != nil {
 		return fmt.Errorf("creating machine %q failed: %w", name, err)
 	}
 	return nil
+}
+
+func generateMachineTemplateData(c *machine.MachineDefinition) {
+	fstabEntries := make([]string, 0, len(c.Config.DirMounts))
+	for _, dirMount := range c.Config.DirMounts {
+		fstabEntries = append(fstabEntries, assembleDirectoryFstabEntry(c.Config.MountProvider, &dirMount))
+	}
+	fstabExtra := strings.Join(fstabEntries, "\n")
+	c.TemplateInputs.FstabExtra = base64.StdEncoding.EncodeToString([]byte(fstabExtra))
+}
+
+func assembleDirectoryFstabEntry(provider config.MountProvider, mount *machine.VMDirectoryMount) string {
+	label := mount.GetLabel()
+	var opts string
+	switch provider {
+	case config.MountProviderVirtiofs:
+		opts = "nofail"
+	case config.MountProvider9p:
+		opts = "nofail,trans=virtio,version=9p2000.L,msize=1048576"
+	default:
+		panic(fmt.Sprintf("expected mount provider to be one of 'virtiofs', '9p'; got: %q", provider))
+	}
+
+	return fmt.Sprintf("%s %s %s %s 0 0", label, mount.DestinationPath, provider, opts)
 }
 
 func fillRequestDefaults(c *MachineCreateCmd) error {

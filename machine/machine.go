@@ -1,6 +1,10 @@
 package machine
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"strconv"
+
 	"github.com/LightJack05/butze/config"
 	"github.com/LightJack05/butze/virsh"
 )
@@ -13,24 +17,28 @@ const (
 type CPUArchitecture string
 
 type MachineDefinition struct {
-	Config   MachineConfig
-	Metadata virsh.MachineMetadata
+	Config         MachineConfig
+	Metadata       virsh.MachineMetadata
+	TemplateInputs MachineTemplateInputs
+}
+
+type MachineTemplateInputs struct {
+	FstabExtra string
 }
 
 type MachineConfig struct {
-	Name              string
-	CPUArchitecture   CPUArchitecture
-	DomainType        config.DomainType
-	MemoryMB          int64
-	CPUCores          int64
-	BackingDiskPath   string
-	OverlayDiskPath   string
-	DataDiskPath      string
-	DataDiskSizeGB    int64
-	Init              string
-	MountProvider     config.MountProvider
-	DirMounts         []VMDirectoryMount
-	BindMounts        []VMBindMount
+	Name            string
+	CPUArchitecture CPUArchitecture
+	DomainType      config.DomainType
+	MemoryMB        int64
+	CPUCores        int64
+	BackingDiskPath string
+	OverlayDiskPath string
+	DataDiskPath    string
+	DataDiskSizeGB  int64
+	Init            string
+	MountProvider   config.MountProvider
+	DirMounts       []VMDirectoryMount
 }
 
 type VMDirectoryMount struct {
@@ -39,9 +47,9 @@ type VMDirectoryMount struct {
 	ReadOnly        bool
 }
 
-type VMBindMount struct {
-	SourceDir       string
-	Filename        string
-	DestinationPath string
-	ReadOnly        string
+func (m *VMDirectoryMount) GetLabel() string {
+	array := sha256.Sum256([]byte(m.SourcePath + m.DestinationPath + strconv.FormatBool(m.ReadOnly)))
+	slice := array[:]
+	return hex.EncodeToString(slice)
 }
+
