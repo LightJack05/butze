@@ -44,6 +44,8 @@ var (
 type Config struct {
 	// Defines what tool to build images in.
 	BuilderMode BuilderMode `yaml:"builder_mode"`
+	// OCI image used to run the build when builder_mode is 'podman' or 'docker'.
+	BuilderImage string `yaml:"builder_image"`
 	// Default values used when creating new VMs. CLI flags take precedence.
 	VMDefaults VMDefaults `yaml:"vm_defaults"`
 }
@@ -67,7 +69,8 @@ type VMDefaults struct {
 
 func NewConfig() *Config {
 	return &Config{
-		BuilderMode: BuilderModeHost,
+		BuilderMode:  BuilderModeHost,
+		BuilderImage: "docker.io/nixos/nix:latest",
 		VMDefaults: VMDefaults{
 			Image:             "default",
 			DomainType:        osDefaultDomainType[runtime.GOOS],

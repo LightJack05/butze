@@ -13,7 +13,6 @@ import (
 )
 
 const (
-	nixosImage = "nixos/nix:latest"
 	// Runs inside the container. It only references the fixed mount points
 	// /src and /out, never host paths, so no untrusted data reaches the shell.
 	containerBuildScript = `cd /tmp && nix build --no-write-lock-file '/src#nixosConfigurations.butze.config.system.build.images.qemu-efi' && cp -rL --no-preserve=mode result/*.qcow2 /out/nixos.qcow2`
@@ -96,7 +95,7 @@ container:
 		"-e", containerNixConfig,
 		"-v", imagePath+":/src",
 		"-v", destinationPath+":/out",
-		nixosImage,
+		config.CurrentConfig.BuilderImage,
 		"sh", "-c", containerBuildScript,
 	), nil
 plain:

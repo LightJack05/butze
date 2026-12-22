@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"go.yaml.in/yaml/v3"
 )
@@ -28,6 +29,13 @@ func validateConfig(config *Config) {
 	case BuilderModePodman, BuilderModeDocker, BuilderModeHost:
 	default:
 		panic(fmt.Errorf("invalid config value for 'builder_mode': '%s': must be one of: 'podman', 'docker', 'host' (default)", config.BuilderMode))
+	}
+	if config.BuilderImage == "" {
+		panic(fmt.Errorf("invalid config value for 'builder_image': must not be empty"))
+	}
+	// The image is passed as a positional argument to 'docker/podman run'; a leading '-' would be parsed as a flag.
+	if strings.HasPrefix(config.BuilderImage, "-") {
+		panic(fmt.Errorf("invalid config value for 'builder_image': '%s': must not start with '-'", config.BuilderImage))
 	}
 	validateVMDefaults(&config.VMDefaults)
 }
