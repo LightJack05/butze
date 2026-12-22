@@ -46,7 +46,7 @@ func Create(machine *MachineDefinition) (err error) {
 		return fmt.Errorf("failed to define VM: %w", err)
 	}
 
-	fmt.Printf("Created new VM %q.\n", machine.Config.Name)
+	util.Progress("Created new VM %q.", machine.Config.Name)
 
 	return nil
 }

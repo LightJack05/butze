@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"github.com/LightJack05/butze/images"
+	"github.com/LightJack05/butze/util"
 )
 
 func Delete(image, generation string) error {
@@ -41,7 +42,7 @@ func DeleteAll(image string) error {
 		if err := Delete(image, generation); err != nil {
 			return fmt.Errorf("could not delete generation %q for image %q: %w", generation, image, err)
 		} else {
-			fmt.Fprintf(os.Stderr, "Deleted generation %q for image %q.\n", generation, image)
+			util.ProgressErr("Deleted generation %q for image %q.", generation, image)
 		}
 	}
 	return nil

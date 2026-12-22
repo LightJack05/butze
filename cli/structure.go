@@ -1,6 +1,9 @@
 package cli
 
 type CLI struct {
+	Quiet   bool `short:"q" xor:"verbosity" help:"Hide progress messages and the output of invoked commands (it is still shown if they fail)."`
+	Verbose bool `short:"v" xor:"verbosity" help:"Show additional debug output."`
+
 	Machine    MachineCmd     `cmd:"" aliases:"machines" help:"Manage machines."`
 	Image      ImageCmd       `cmd:"" aliases:"images" help:"Manage image configurations."`
 	Generation GenerationsCmd `cmd:"" aliases:"gen,generations" help:"Manage image generations."`
@@ -71,8 +74,9 @@ type GenerationsListCmd struct {
 	Image string `arg:"" help:"The image to list generations for."`
 }
 
+// ImageBuildCmd prints the new generation to stdout; everything else goes to
+// stderr, and --quiet hides it.
 type ImageBuildCmd struct {
-	Quiet bool   `short:"q" help:"only output the final generation into stdout"`
 	Image string `arg:"" help:"the image to build"`
 }
 

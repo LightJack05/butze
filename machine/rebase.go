@@ -9,6 +9,7 @@ import (
 	"github.com/LightJack05/butze/generation"
 	"github.com/LightJack05/butze/images"
 	"github.com/LightJack05/butze/qemuimg"
+	"github.com/LightJack05/butze/util"
 	"github.com/LightJack05/butze/virsh"
 )
 
@@ -47,7 +48,7 @@ func Rebase(machineName, imageName, generationName string) error {
 		return fmt.Errorf("unable to update machine metadata (list may report incorrect generations or images): %w", err)
 	}
 
-	fmt.Fprintf(os.Stderr, "Successfully rebased machine %q onto image %q with generation %q.\n", machineName, imageName, generationName)
+	util.ProgressErr("Successfully rebased machine %q onto image %q with generation %q.", machineName, imageName, generationName)
 
 	return nil
 }
