@@ -21,12 +21,16 @@ func (c *MachineCreateCmd) Run() error {
 	if err := validateRequest(c); err != nil {
 		return fmt.Errorf("request is invalid: %w", err)
 	}
+	dirMounts, err := machine.ParseDirMounts(c.DirMounts)
+	if err != nil {
+		return fmt.Errorf("request is invalid: %w", err)
+	}
 
 	var wg sync.WaitGroup
 	createErrors := make(chan error, len(c.Names))
 	for _, name := range c.Names {
 		wg.Go(func() {
-			createErrors <- createMachine(name, c)
+			createErrors <- createMachine(name, c, dirMounts)
 		})
 	}
 	wg.Wait()
@@ -39,7 +43,7 @@ func (c *MachineCreateCmd) Run() error {
 	return errors.Join(errs...)
 }
 
-func createMachine(name string, c *MachineCreateCmd) error {
+func createMachine(name string, c *MachineCreateCmd, dirMounts []machine.VMDirectoryMount) error {
 	machineDefinition := &machine.MachineDefinition{
 		Metadata: virsh.MachineMetadata{
 			Image:      c.Image,
@@ -56,7 +60,7 @@ func createMachine(name string, c *MachineCreateCmd) error {
 			DataDiskSizeGB:  int64(c.DataDiskSizeGB),
 			Init:            base64.StdEncoding.EncodeToString([]byte(c.Init)),
 			MountProvider:   config.MountProvider(c.MountProvider),
-			DirMounts:       []machine.VMDirectoryMount{},
+			DirMounts:       dirMounts,
 		},
 	}
 
@@ -88,9 +92,17 @@ func assembleDirectoryFstabEntry(provider config.MountProvider, mount *machine.V
 	default:
 		panic(fmt.Sprintf("expected mount provider to be one of 'virtiofs', '9p'; got: %q", provider))
 	}
+	if mount.ReadOnly {
+		opts += ",ro"
+	} else {
+		opts += ",rw"
+	}
 
-	return fmt.Sprintf("%s %s %s %s 0 0", label, mount.DestinationPath, provider, opts)
+	return fmt.Sprintf("%s %s %s %s 0 0", label, fstabEscaper.Replace(mount.DestinationPath), provider, opts)
 }
+
+// fstabEscaper escapes characters that would otherwise split an fstab field.
+var fstabEscaper = strings.NewReplacer(`\`, `\134`, " ", `\040`, "\t", `\011`)
 
 func fillRequestDefaults(c *MachineCreateCmd) error {
 	defaults := config.CurrentConfig.VMDefaults
@@ -122,6 +134,9 @@ func fillRequestDefaults(c *MachineCreateCmd) error {
 	if c.Hypervisor == "" {
 		c.Hypervisor = string(defaults.DomainType)
 	}
+	if len(c.DirMounts) == 0 {
+		c.DirMounts = defaults.DirMounts
+	}
 	return nil
 }
 
@@ -130,6 +145,12 @@ func validateRequest(c *MachineCreateCmd) error {
 		if err := machine.ValidateMachineName(name); err != nil {
 			return fmt.Errorf("invalid machine name: %q: %w", name, err)
 		}
+	}
+
+	switch config.MountProvider(c.MountProvider) {
+	case config.MountProviderVirtiofs, config.MountProvider9p:
+	default:
+		return fmt.Errorf("invalid mount provider %q: must be one of 'virtiofs', '9p'", c.MountProvider)
 	}
 
 	exists, err := generation.Exists(c.Image, c.Generation)

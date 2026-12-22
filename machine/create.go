@@ -46,7 +46,9 @@ func defineVM(machine *MachineDefinition) error {
 	}
 
 	sb := &strings.Builder{}
-	err = tmpl.Execute(sb, machine)
+	if err := tmpl.Execute(sb, machine); err != nil {
+		return fmt.Errorf("unable to render machine template: %w", err)
+	}
 
 	machineXML := sb.String()
 

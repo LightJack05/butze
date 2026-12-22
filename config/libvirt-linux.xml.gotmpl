@@ -31,7 +31,9 @@
       <entry>io.systemd.credential.binary:systemd.unit-dropin.multi-user.target=W1VuaXRdCldhbnRzPXZtLXNldHVwLnNlcnZpY2UK</entry>
 
       <!-- Dir Mounts -->
-      <entry>io.systemd.credential:fstab.extra={{.TemplateInputs.FstabExtra}}</entry>
+      {{- if .Config.DirMounts }}
+      <entry>io.systemd.credential.binary:fstab.extra={{ .TemplateInputs.FstabExtra }}</entry>
+      {{- end }}
     </oemStrings>
   </sysinfo>
 
@@ -45,7 +47,7 @@
 
   <clock offset='utc'/>
   <!-- REQUIRED by virtiofs: shared, file-backed guest RAM (memfd, no root) -->
-  {{ if eq $.MountProvider "virtiofs" }}
+  {{ if and .Config.DirMounts (eq .Config.MountProvider "virtiofs") }}
   <memoryBacking>
     <source type='memfd'/>
     <access mode='shared'/>
