@@ -2,7 +2,7 @@ package generation
 
 import (
 	"fmt"
-	"sort"
+	"slices"
 )
 
 func Latest(image string) (string, error) {
@@ -13,8 +13,6 @@ func Latest(image string) (string, error) {
 	if len(generations) < 1 {
 		return "", fmt.Errorf("%q: %w", image, noGenerationsError)
 	}
-	sort.Slice(generations, func(i, j int) bool {
-		return i < j
-	})
-	return generations[len(generations)-1], nil
+	// Generation names are zero-padded timestamps, so lexical order is chronological.
+	return slices.Max(generations), nil
 }
