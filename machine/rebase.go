@@ -1,7 +1,9 @@
 package machine
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 
 	"github.com/LightJack05/butze/generation"
@@ -63,16 +65,23 @@ func rebaseMachine(machineName, imageName, generationName string) error {
 }
 
 func doRebase(machineName, imageName, generationName string) error {
-	// remove the old overlay
-	err := os.Remove(GetMachineOverlayPath(machineName))
+	overlayPath := GetMachineOverlayPath(machineName)
+	// Create the new overlay next to the old one and rename it over it, so a
+	// failure at any point leaves the machine with its old, working overlay.
+	newOverlayPath := overlayPath + ".new"
+	err := qemuimg.CreateOverlayDisk(newOverlayPath, images.GetMachineBackingPath(imageName, generationName), qemuimg.QemuImageFormatQCOW2, qemuimg.QemuImageFormatQCOW2)
 	if err != nil {
-		return fmt.Errorf("unable to remove old overlay disk: %w", err)
+		if rmErr := os.Remove(newOverlayPath); rmErr != nil && !errors.Is(rmErr, fs.ErrNotExist) {
+			err = fmt.Errorf("%w (additionally, failed to remove %s: %w)", err, newOverlayPath, rmErr)
+		}
+		return fmt.Errorf("unable to create new overlay disk: %w", err)
 	}
 
-	// create a new overlay
-	err = qemuimg.CreateOverlayDisk(GetMachineOverlayPath(machineName), images.GetMachineBackingPath(imageName, generationName), qemuimg.QemuImageFormatQCOW2, qemuimg.QemuImageFormatQCOW2)
-	if err != nil {
-		return fmt.Errorf("unable to create new overlay disk: %w", err)
+	if err := os.Rename(newOverlayPath, overlayPath); err != nil {
+		if rmErr := os.Remove(newOverlayPath); rmErr != nil {
+			err = fmt.Errorf("%w (additionally, failed to remove %s: %w)", err, newOverlayPath, rmErr)
+		}
+		return fmt.Errorf("unable to replace old overlay disk: %w", err)
 	}
 	return nil
 }
