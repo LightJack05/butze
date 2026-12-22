@@ -47,15 +47,11 @@ func validateVMDefaults(d *VMDefaults) {
 	if d.Image == "" {
 		panic(fmt.Errorf("invalid config value for 'vm_defaults.image': must not be empty"))
 	}
-	switch d.DomainType {
-	case DomainTypeKVM, DomainTypeHVF, DomainTypeQEMU:
-	default:
-		panic(fmt.Errorf("invalid config value for 'vm_defaults.domain_type': '%s': must be one of: 'kvm', 'hvf', 'qemu'", d.DomainType))
+	if err := ValidateDomainType(d.DomainType); err != nil {
+		panic(fmt.Errorf("invalid config value for 'vm_defaults.domain_type': %w", err))
 	}
-	switch d.MountProvider {
-	case MountProviderVirtiofs, MountProvider9p:
-	default:
-		panic(fmt.Errorf("invalid config value for 'vm_defaults.mount_provider': '%s': must be one of: 'virtiofs', '9p'", d.MountProvider))
+	if err := ValidateMountProvider(d.MountProvider); err != nil {
+		panic(fmt.Errorf("invalid config value for 'vm_defaults.mount_provider': %w", err))
 	}
 	if d.MountUID < 0 || d.MountUID > maxID {
 		panic(fmt.Errorf("invalid config value for 'vm_defaults.mount_uid': %d: must be between 0 and %d", d.MountUID, maxID))
@@ -63,13 +59,43 @@ func validateVMDefaults(d *VMDefaults) {
 	if d.MountGID < 0 || d.MountGID > maxID {
 		panic(fmt.Errorf("invalid config value for 'vm_defaults.mount_gid': %d: must be between 0 and %d", d.MountGID, maxID))
 	}
-	if d.CPUCores <= 0 {
-		panic(fmt.Errorf("invalid config value for 'vm_defaults.cpu_cores': %d: must be greater than 0", d.CPUCores))
+	if err := ValidatePositive(d.CPUCores); err != nil {
+		panic(fmt.Errorf("invalid config value for 'vm_defaults.cpu_cores': %w", err))
 	}
-	if d.MemoryMB <= 0 {
-		panic(fmt.Errorf("invalid config value for 'vm_defaults.memory_mb': %d: must be greater than 0", d.MemoryMB))
+	if err := ValidatePositive(d.MemoryMB); err != nil {
+		panic(fmt.Errorf("invalid config value for 'vm_defaults.memory_mb': %w", err))
 	}
-	if d.DataDiskSizeGB <= 0 {
-		panic(fmt.Errorf("invalid config value for 'vm_defaults.data_disk_size_gb': %d: must be greater than 0", d.DataDiskSizeGB))
+	if err := ValidatePositive(d.DataDiskSizeGB); err != nil {
+		panic(fmt.Errorf("invalid config value for 'vm_defaults.data_disk_size_gb': %w", err))
 	}
+}
+
+// The validators below are shared by the config file and the CLI flags that
+// override it.
+
+// ValidateDomainType reports whether t is a supported libvirt domain type.
+func ValidateDomainType(t DomainType) error {
+	switch t {
+	case DomainTypeKVM, DomainTypeHVF, DomainTypeQEMU:
+		return nil
+	}
+	return fmt.Errorf("'%s': must be one of: 'kvm', 'hvf', 'qemu'", t)
+}
+
+// ValidateMountProvider reports whether p is a supported mount provider.
+func ValidateMountProvider(p MountProvider) error {
+	switch p {
+	case MountProviderVirtiofs, MountProvider9p:
+		return nil
+	}
+	return fmt.Errorf("'%s': must be one of: 'virtiofs', '9p'", p)
+}
+
+// ValidatePositive reports whether n is greater than 0, as required for
+// CPU cores, memory and disk sizes.
+func ValidatePositive(n int64) error {
+	if n <= 0 {
+		return fmt.Errorf("%d: must be greater than 0", n)
+	}
+	return nil
 }

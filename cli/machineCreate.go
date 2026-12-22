@@ -161,10 +161,20 @@ func validateRequest(c *MachineCreateCmd) error {
 		}
 	}
 
-	switch config.MountProvider(c.MountProvider) {
-	case config.MountProviderVirtiofs, config.MountProvider9p:
-	default:
-		return fmt.Errorf("invalid mount provider %q: must be one of 'virtiofs', '9p'", c.MountProvider)
+	if err := config.ValidateDomainType(config.DomainType(c.Hypervisor)); err != nil {
+		return fmt.Errorf("invalid value for --hypervisor: %w", err)
+	}
+	if err := config.ValidateMountProvider(config.MountProvider(c.MountProvider)); err != nil {
+		return fmt.Errorf("invalid value for --mount-provider: %w", err)
+	}
+	if err := config.ValidatePositive(int64(c.Cores)); err != nil {
+		return fmt.Errorf("invalid value for --cores: %w", err)
+	}
+	if err := config.ValidatePositive(int64(c.MemoryMB)); err != nil {
+		return fmt.Errorf("invalid value for --memory-mb: %w", err)
+	}
+	if err := config.ValidatePositive(int64(c.DataDiskSizeGB)); err != nil {
+		return fmt.Errorf("invalid value for --data-disk-size-gb: %w", err)
 	}
 
 	exists, err := generation.Exists(c.Image, c.Generation)
