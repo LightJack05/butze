@@ -1,11 +1,14 @@
 package images
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 	"slices"
+	"syscall"
 	"time"
 
 	"github.com/LightJack05/butze/config"
@@ -40,7 +43,10 @@ func Build(imageName string) (string, error) {
 	if err := util.EnsureDir(imageDestination); err != nil {
 		return "", fmt.Errorf("failed to build image: %w", err)
 	}
-	command, err := constructBuildCommand(imageSource, imageDestination)
+	// Cancelled on Ctrl+C/SIGTERM so the build (and its container) is torn down.
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	command, err := constructBuildCommand(ctx, imageSource, imageDestination)
 	if err != nil {
 		return "", fmt.Errorf("failed to build image: %w", err)
 	}
@@ -75,7 +81,7 @@ func getImageDestination(imageName, timestamp string) string {
 	return filepath.Join(config.ImageGenerationsDir, imageName, timestamp)
 }
 
-func constructBuildCommand(imagePath, destinationPath string) (*exec.Cmd, error) {
+func constructBuildCommand(ctx context.Context, imagePath, destinationPath string) (*exec.Cmd, error) {
 	var containerTool string
 	switch config.CurrentConfig.BuilderMode {
 	case config.BuilderModeDocker:
@@ -90,21 +96,31 @@ func constructBuildCommand(imagePath, destinationPath string) (*exec.Cmd, error)
 		panic("unable to construct build command: unknown mode?!")
 	}
 container:
-	return exec.Command(containerTool, "run", "--rm",
-		"--device", "/dev/kvm",
-		"-e", containerNixConfig,
-		"-v", imagePath+":/src",
-		"-v", destinationPath+":/out",
-		config.CurrentConfig.BuilderImage,
-		"sh", "-c", containerBuildScript,
-	), nil
+	{
+		// The container runs detached from our process tree, so signals to the
+		// client never reach the build. Name it so it can be killed on cancel.
+		containerName := fmt.Sprintf("butze-build-%d", os.Getpid())
+		cmd := exec.CommandContext(ctx, containerTool, "run", "--rm",
+			"--name", containerName,
+			"--device", "/dev/kvm",
+			"-e", containerNixConfig,
+			"-v", imagePath+":/src",
+			"-v", destinationPath+":/out",
+			config.CurrentConfig.BuilderImage,
+			"sh", "-c", containerBuildScript,
+		)
+		cmd.Cancel = func() error {
+			return exec.Command(containerTool, "kill", containerName).Run()
+		}
+		return cmd, nil
+	}
 plain:
 	// temp dir to build in
 	tmp, err := os.MkdirTemp(os.TempDir(), "butze-build")
 	if err != nil {
 		return nil, fmt.Errorf("failed to create temporary directory for build: %w", err)
 	}
-	cmd := exec.Command("sh", "-c", plainBuildScript, "butze-build", imagePath, destinationPath)
+	cmd := exec.CommandContext(ctx, "sh", "-c", plainBuildScript, "butze-build", imagePath, destinationPath)
 	cmd.Env = append(os.Environ(), "tmp="+tmp)
 	return cmd, nil
 }
