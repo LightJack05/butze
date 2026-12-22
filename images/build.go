@@ -29,7 +29,7 @@ const (
 	dockerCommand = "docker"
 )
 
-func Build(imageName string) (string, error) {
+func Build(imageName string) (generation string, err error) {
 	exists, err := isImageExists(imageName)
 	if err != nil {
 		return "", fmt.Errorf("failed to build image: %w", err)
@@ -46,6 +46,25 @@ func Build(imageName string) (string, error) {
 	// Cancelled on Ctrl+C/SIGTERM so the build (and its container) is torn down.
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	// Remove the generation directory unless the build produced a usable disk,
+	// so failed or interrupted builds don't linger as invalid generations.
+	// Deferred after stop() so it runs while signals are still trapped.
+	defer func() {
+		if err == nil {
+			if _, statErr := os.Stat(filepath.Join(imageDestination, config.DiskBaseFileName)); statErr != nil {
+				err = fmt.Errorf("unable to build image %s: build did not produce %s: %w", imageName, config.DiskBaseFileName, statErr)
+			}
+		}
+		if err == nil {
+			// Print the generation so another program can use it.
+			fmt.Printf("%s\n", timestamp)
+			return
+		}
+		generation = ""
+		if rmErr := os.RemoveAll(imageDestination); rmErr != nil {
+			err = fmt.Errorf("%w (additionally, failed to clean up incomplete image generation %s: %w)", err, imageDestination, rmErr)
+		}
+	}()
 	command, err := constructBuildCommand(ctx, imageSource, imageDestination)
 	if err != nil {
 		return "", fmt.Errorf("failed to build image: %w", err)
@@ -55,8 +74,6 @@ func Build(imageName string) (string, error) {
 		return "", fmt.Errorf("unable to build image %s: %w", imageName, err)
 	}
 
-	// Print the generation so another program can use it.
-	fmt.Printf("%s\n", timestamp)
 	return timestamp, nil
 }
 
