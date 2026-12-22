@@ -9,7 +9,7 @@ import (
 // nix flake references (where '#' and '?' are special), so only allow a
 // conservative character set.
 var validImageName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
-var validGenerationName = regexp.MustCompile(`^[0-9]*$`)
+var validGenerationName = regexp.MustCompile(`^[0-9]+$`)
 
 // ValidateImageName reports whether name is safe to use as an image name:
 // letters, digits, '.', '_' and '-', starting with a letter or digit.
