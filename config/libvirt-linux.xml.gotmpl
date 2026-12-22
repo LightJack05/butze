@@ -72,6 +72,20 @@
       <serial>butze-data</serial>
     </disk>
 
+    <!-- Dir Mounts: target dir is the mount tag the guest's fstab.extra references -->
+    {{- range .Config.DirMounts }}
+    <filesystem type='mount' accessmode='passthrough'>
+      {{- if eq $.Config.MountProvider "virtiofs" }}
+      <driver type='virtiofs'/>
+      {{- end }}
+      <source dir='{{ html .SourcePath }}'/>
+      <target dir='{{ .GetLabel }}'/>
+      {{- if .ReadOnly }}
+      <readonly/>
+      {{- end }}
+    </filesystem>
+    {{- end }}
+
     <!-- Attach to the system default network's bridge via qemu-bridge-helper -->
     <!-- TODO: Check if there is an option for full user-side networking -->
     <interface type='bridge'>
