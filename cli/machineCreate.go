@@ -15,6 +15,7 @@ import (
 	"github.com/LightJack05/butze/virsh"
 )
 
+// Run validates the request and creates all machines concurrently.
 func (c *MachineCreateCmd) Run() error {
 	if err := fillRequestDefaults(c); err != nil {
 		return fmt.Errorf("error while filling in default values: %w", err)
@@ -49,6 +50,7 @@ func (c *MachineCreateCmd) Run() error {
 	return errors.Join(errs...)
 }
 
+// createMachine assembles the definition of one machine and creates it.
 func createMachine(name string, c *MachineCreateCmd, dirMounts []machine.VMDirectoryMount) error {
 	machineDefinition := &machine.MachineDefinition{
 		Metadata: virsh.MachineMetadata{
@@ -83,6 +85,8 @@ func createMachine(name string, c *MachineCreateCmd, dirMounts []machine.VMDirec
 	return nil
 }
 
+// generateMachineTemplateData fills in the derived template inputs: the fstab
+// entries for directory mounts and, for virtiofs, the ID mapping.
 func generateMachineTemplateData(c *machine.MachineDefinition) {
 	fstabEntries := make([]string, 0, len(c.Config.DirMounts))
 	for _, dirMount := range c.Config.DirMounts {
@@ -98,6 +102,7 @@ func generateMachineTemplateData(c *machine.MachineDefinition) {
 	}
 }
 
+// assembleDirectoryFstabEntry returns the guest fstab line for a directory mount.
 func assembleDirectoryFstabEntry(provider config.MountProvider, mount *machine.VMDirectoryMount) string {
 	label := mount.GetLabel()
 	var opts string
@@ -121,6 +126,8 @@ func assembleDirectoryFstabEntry(provider config.MountProvider, mount *machine.V
 // fstabEscaper escapes characters that would otherwise split an fstab field.
 var fstabEscaper = strings.NewReplacer(`\`, `\134`, " ", `\040`, "\t", `\011`)
 
+// fillRequestDefaults replaces unset flags with the config's vm_defaults and the
+// image's latest generation.
 func fillRequestDefaults(c *MachineCreateCmd) error {
 	defaults := config.CurrentConfig.VMDefaults
 
@@ -160,6 +167,7 @@ func fillRequestDefaults(c *MachineCreateCmd) error {
 	return nil
 }
 
+// validateRequest checks the flags and that the requested image generation exists.
 func validateRequest(c *MachineCreateCmd) error {
 	for _, name := range c.Names {
 		if err := machine.ValidateMachineName(name); err != nil {

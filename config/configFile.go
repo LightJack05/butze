@@ -2,6 +2,7 @@ package config
 
 import "runtime"
 
+// BuilderMode selects where images are built.
 type BuilderMode string
 
 const (
@@ -13,6 +14,7 @@ const (
 	BuilderModeHost = "host"
 )
 
+// DomainType is a libvirt domain type, i.e. the hypervisor.
 type DomainType string
 
 // Hypervisor / libvirt domain types.
@@ -22,6 +24,7 @@ const (
 	DomainTypeQEMU DomainType = "qemu"
 )
 
+// MountProvider selects how host directories are shared with a machine.
 type MountProvider string
 
 // Mount providers for shared directories.
@@ -30,6 +33,7 @@ const (
 	MountProvider9p       MountProvider = "9p"
 )
 
+// CPUArchitecture is a guest CPU architecture, as named by libvirt.
 type CPUArchitecture string
 
 // Guest CPU architectures, as named by libvirt.
@@ -49,16 +53,19 @@ var (
 		"amd64": "q35",
 		"arm64": "virt",
 	}
+	// Keyed by runtime.GOOS.
 	osDefaultDomainType = map[string]DomainType{
 		"linux":  DomainTypeKVM,
 		"darwin": DomainTypeHVF,
 	}
+	// Keyed by runtime.GOOS.
 	osDefaultMountProvider = map[string]MountProvider{
 		"linux":  MountProviderVirtiofs,
 		"darwin": MountProvider9p,
 	}
 )
 
+// Config is the content of config.yaml.
 type Config struct {
 	// Defines what tool to build images in.
 	BuilderMode BuilderMode `yaml:"builder_mode"`
@@ -68,6 +75,7 @@ type Config struct {
 	VMDefaults VMDefaults `yaml:"vm_defaults"`
 }
 
+// VMDefaults holds the defaults for new machines.
 type VMDefaults struct {
 	// Image to create machines from.
 	Image string `yaml:"image"`
@@ -91,6 +99,7 @@ type VMDefaults struct {
 	NetworkBridge string `yaml:"network_bridge"`
 }
 
+// NewConfig returns the default config, which config.yaml is applied on top of.
 func NewConfig() *Config {
 	return &Config{
 		BuilderMode:  BuilderModeHost,

@@ -1,3 +1,5 @@
+// Package util contains small helpers for output, prompts, subprocesses and
+// directories.
 package util
 
 import (
@@ -19,16 +21,20 @@ const (
 	OutputVerbose
 )
 
+// outputLevel is the current output level, set by SetOutputLevel.
 var outputLevel = OutputNormal
 
+// SetOutputLevel sets which messages are printed.
 func SetOutputLevel(level OutputLevel) {
 	outputLevel = level
 }
 
+// IsQuiet reports whether --quiet is set.
 func IsQuiet() bool {
 	return outputLevel == OutputQuiet
 }
 
+// IsVerbose reports whether --verbose is set.
 func IsVerbose() bool {
 	return outputLevel == OutputVerbose
 }
@@ -57,6 +63,7 @@ func DebugErr(format string, args ...any) {
 	printAtLevel(OutputVerbose, os.Stderr, "DEBUG: ", format, args...)
 }
 
+// printAtLevel prints the message if the output level is at least minLevel.
 func printAtLevel(minLevel OutputLevel, stream io.Writer, prefix, format string, args ...any) {
 	if outputLevel < minLevel {
 		return

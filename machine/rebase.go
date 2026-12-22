@@ -53,6 +53,8 @@ func Rebase(machineName, imageName, generationName string) error {
 	return nil
 }
 
+// doRebase replaces the machine's overlay with a new one on top of the given
+// generation.
 func doRebase(machineName, imageName, generationName string) error {
 	overlayPath := GetMachineOverlayPath(machineName)
 	// Create the new overlay next to the old one and rename it over it, so a

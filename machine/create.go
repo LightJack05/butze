@@ -15,6 +15,8 @@ import (
 	"github.com/LightJack05/butze/virsh"
 )
 
+// Create creates the machine's disks and defines it in libvirt. On failure, the
+// disks are removed again.
 func Create(machine *MachineDefinition) (err error) {
 	exists, err := Exists(machine.Config.Name)
 	if err != nil {
@@ -51,6 +53,7 @@ func Create(machine *MachineDefinition) (err error) {
 	return nil
 }
 
+// defineVM renders the domain XML and defines the machine with virsh.
 func defineVM(machine *MachineDefinition) error {
 	tmpl, err := template.New("vmlibvirt").Parse(config.MachineTemplate)
 	if err != nil {
@@ -75,6 +78,7 @@ func defineVM(machine *MachineDefinition) error {
 	return nil
 }
 
+// createMachineDirs creates the machine's disk directory, which must not exist yet.
 func createMachineDirs(machine *MachineConfig) error {
 	machineDisksDir := path.Dir(machine.OverlayDiskPath)
 	if err := util.EnsureDir(path.Dir(machineDisksDir)); err != nil {
@@ -91,6 +95,8 @@ func createMachineDirs(machine *MachineConfig) error {
 	return nil
 }
 
+// createMachineDisks creates the overlay disk on top of the image generation
+// and the empty data disk.
 func createMachineDisks(machine *MachineConfig) error {
 	if err := qemuimg.CreateOverlayDisk(machine.OverlayDiskPath, machine.BackingDiskPath, qemuimg.QemuImageFormatQCOW2, qemuimg.QemuImageFormatQCOW2); err != nil {
 		return fmt.Errorf("unable to create overlay disk: %w", err)

@@ -5,6 +5,7 @@ import (
 	"slices"
 )
 
+// Latest returns the newest valid generation of the image.
 func Latest(image string) (string, error) {
 	generations, err := List(image)
 	if err != nil {

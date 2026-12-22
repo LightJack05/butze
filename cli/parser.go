@@ -1,3 +1,4 @@
+// Package cli implements butze's command line interface on top of kong.
 package cli
 
 import (
@@ -5,6 +6,8 @@ import (
 	"github.com/alecthomas/kong"
 )
 
+// RunCli parses the command line, applies the output level and runs the
+// selected command, exiting on error.
 func RunCli() {
 	var cliInstance CLI
 	ctx := kong.Parse(

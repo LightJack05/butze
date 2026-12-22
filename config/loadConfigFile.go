@@ -9,6 +9,8 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
+// loadConfig applies config.yaml on top of the defaults, validates the result
+// and sets CurrentConfig. It panics on an invalid config.
 func loadConfig() {
 	// Start from the defaults so keys missing from the file (or a missing file) keep their default values.
 	config := NewConfig()
@@ -25,6 +27,7 @@ func loadConfig() {
 	CurrentConfig = config
 }
 
+// validateConfig panics if the config is invalid.
 func validateConfig(config *Config) {
 	switch config.BuilderMode {
 	case BuilderModePodman, BuilderModeDocker, BuilderModeHost:
@@ -44,6 +47,7 @@ func validateConfig(config *Config) {
 // maxID is the largest valid UID/GID; 2^32-1 is reserved as invalid.
 const maxID = 1<<32 - 2
 
+// validateVMDefaults panics if the VM defaults are invalid.
 func validateVMDefaults(d *VMDefaults) {
 	if d.Image == "" {
 		panic(fmt.Errorf("invalid config value for 'vm_defaults.image': must not be empty"))

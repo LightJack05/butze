@@ -6,6 +6,7 @@ import (
 	"github.com/LightJack05/butze/virsh"
 )
 
+// Stop asks a running machine to shut down.
 func Stop(name string) error {
 	if err := preStopCheck(name); err != nil {
 		return fmt.Errorf("condition failed: %w", err)
@@ -37,6 +38,7 @@ func ForceStop(name string) error {
 	return nil
 }
 
+// preStopCheck ensures the machine exists and is running.
 func preStopCheck(name string) error {
 	state, err := Stat(name)
 	if err != nil {

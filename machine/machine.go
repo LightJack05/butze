@@ -1,3 +1,5 @@
+// Package machine manages butze's VMs through libvirt: creating, starting,
+// stopping, rebasing and deleting them.
 package machine
 
 import (
@@ -9,18 +11,21 @@ import (
 	"github.com/LightJack05/butze/virsh"
 )
 
+// MachineDefinition is everything needed to render a machine's domain XML.
 type MachineDefinition struct {
 	Config         MachineConfig
 	Metadata       virsh.MachineMetadata
 	TemplateInputs MachineTemplateInputs
 }
 
+// MachineTemplateInputs holds template values derived from MachineConfig.
 type MachineTemplateInputs struct {
 	FstabExtra string
 	// ID mapping for virtiofs mounts, nil when not needed.
 	MountIDMap *IDMap
 }
 
+// MachineConfig describes a machine's hardware, disks and mounts.
 type MachineConfig struct {
 	Name            string
 	CPUArchitecture config.CPUArchitecture
@@ -42,6 +47,7 @@ type MachineConfig struct {
 	NetworkBridge string
 }
 
+// VMDirectoryMount is a host directory mounted into the machine.
 type VMDirectoryMount struct {
 	SourcePath      string
 	DestinationPath string

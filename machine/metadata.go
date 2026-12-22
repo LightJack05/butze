@@ -8,6 +8,7 @@ import (
 	"github.com/LightJack05/butze/virsh"
 )
 
+// machineMetadataTemplate renders the butze metadata stored in the domain XML.
 const machineMetadataTemplate = `
     <vm>
 		<image>{{ .Image }}</image>
@@ -15,6 +16,7 @@ const machineMetadataTemplate = `
 	</vm>
 `
 
+// BuildMetadata renders the metadata XML for a machine.
 func BuildMetadata(metadata *virsh.MachineMetadata) (string, error) {
 	tmpl, err := template.New("metadata").Parse(machineMetadataTemplate)
 	if err != nil {
@@ -29,6 +31,8 @@ func BuildMetadata(metadata *virsh.MachineMetadata) (string, error) {
 	return sb.String(), nil
 }
 
+// SetMetadataFromString stores the metadata XML in the machine's persistent
+// definition.
 func SetMetadataFromString(machineName, metadata string) error {
 	err := virsh.ExecDirect(true, "metadata", machineName, virsh.MetadataNamespace, "--key", "butze", "--config", "--set", metadata)
 	if err != nil {
@@ -37,6 +41,8 @@ func SetMetadataFromString(machineName, metadata string) error {
 	return nil
 }
 
+// SetMetadataFromStruct renders the metadata and stores it in the machine's
+// persistent definition.
 func SetMetadataFromStruct(machineName string, metadata *virsh.MachineMetadata) error {
 	metdataString, err := BuildMetadata(metadata)
 	if err != nil {

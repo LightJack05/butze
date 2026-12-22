@@ -19,6 +19,8 @@ func IsUserYesNoDefaultNo(questionFormat string, args ...any) bool {
 	return askYesNo(false, questionFormat, args...)
 }
 
+// askYesNo prints the question and returns the answer, or defaultAnswer if the
+// answer is empty.
 func askYesNo(defaultAnswer bool, questionFormat string, args ...any) bool {
 	fmt.Printf(questionFormat, args...)
 	answer, _ := bufio.NewReader(os.Stdin).ReadString('\n')

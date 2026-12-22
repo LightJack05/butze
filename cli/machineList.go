@@ -9,6 +9,7 @@ import (
 	"github.com/LightJack05/butze/machine"
 )
 
+// Run prints all machines with their state, IPs, image and generation.
 func (c *MachineListCmd) Run() error {
 	vms, err := machine.List()
 	if err != nil {

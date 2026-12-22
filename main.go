@@ -1,3 +1,4 @@
+// Butze manages on-demand development VMs built from NixOS images.
 package main
 
 import (
@@ -8,6 +9,7 @@ import (
 	"github.com/LightJack05/butze/setup"
 )
 
+// main loads the config, ensures butze's directories exist and runs the CLI.
 func main() {
 	config.Setup()
 	if err := setup.EnsureSetup(); err != nil {

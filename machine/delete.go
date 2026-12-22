@@ -9,6 +9,7 @@ import (
 	"github.com/LightJack05/butze/virsh"
 )
 
+// Delete undefines a shut off machine and removes its disks.
 func Delete(name string) error {
 	state, err := Stat(name)
 	if err != nil {

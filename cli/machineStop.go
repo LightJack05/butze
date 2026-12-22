@@ -6,6 +6,7 @@ import (
 	"github.com/LightJack05/butze/machine"
 )
 
+// Run shuts the machine down, or kills it with --force.
 func (c *MachineStopCmd) Run() error {
 	if c.Force {
 		if err := machine.ForceStop(c.Name); err != nil {

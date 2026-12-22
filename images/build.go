@@ -20,16 +20,23 @@ const (
 	// Runs inside the container. It only references the fixed mount points
 	// /src and /out, never host paths, so no untrusted data reaches the shell.
 	containerBuildScript = `cd /tmp && nix build --no-write-lock-file '/src#nixosConfigurations.butze.config.system.build.images.qemu-efi' && cp -rL --no-preserve=mode result/*.qcow2 /out/nixos.qcow2`
-	containerNixConfig   = "NIX_CONFIG=experimental-features = nix-command flakes\nextra-system-features = kvm"
+	// Nix settings for the build container: flakes, and kvm for building the
+	// image in a VM.
+	containerNixConfig = "NIX_CONFIG=experimental-features = nix-command flakes\nextra-system-features = kvm"
 
+	// Runs on the host: $1 is the image source, $2 the generation directory and
+	// $tmp a temporary directory for the result link.
 	plainBuildScript = `nix build --no-write-lock-file "$1#nixosConfigurations.butze.config.system.build.images.qemu-efi" --out-link "$tmp/result" && cp -rL --no-preserve=mode "$tmp"/result/*.qcow2 "$2/nixos.qcow2"`
 )
 
+// Container tools for the podman and docker builder modes.
 const (
 	podmanCommand = "podman"
 	dockerCommand = "docker"
 )
 
+// Build builds the image into a new generation, prints its name to stdout and
+// returns it. On failure, the incomplete generation is removed.
 func Build(imageName string) (generation string, err error) {
 	exists, err := Exists(imageName)
 	if err != nil {
@@ -100,14 +107,18 @@ func Build(imageName string) (generation string, err error) {
 	return timestamp, nil
 }
 
+// getImagePath returns the image's source directory.
 func getImagePath(imageName string) string {
 	return filepath.Join(config.ImagesDir, imageName)
 }
 
+// getImageTimestamp returns a new generation name: the current Unix time,
+// zero-padded so names sort chronologically.
 func getImageTimestamp() string {
 	return fmt.Sprintf("%019d", time.Now().Unix())
 }
 
+// getImageDestination returns the directory of the given generation.
 func getImageDestination(imageName, timestamp string) string {
 	// write into $IMAGEDIR/$IMAGE/timestamp/
 	return filepath.Join(config.ImageGenerationsDir, imageName, timestamp)
@@ -165,6 +176,7 @@ plain:
 	return cmd
 }
 
+// runBuildCommand runs the build, forwarding only its stderr.
 func runBuildCommand(cmd *exec.Cmd) error {
 	// Run returns an *exec.ExitError on a non-zero exit, so no separate exit code check is needed.
 	// Only stderr is forwarded (nix and podman/docker report progress there),

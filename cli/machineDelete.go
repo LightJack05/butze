@@ -6,6 +6,7 @@ import (
 	"github.com/LightJack05/butze/machine"
 )
 
+// Run deletes the machine, force-stopping it first if --force is set.
 func (c *MachineDeleteCmd) Run() error {
 	if c.Force {
 		state, err := machine.Stat(c.Name)
