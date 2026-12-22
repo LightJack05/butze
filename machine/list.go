@@ -15,7 +15,9 @@ func List() ([]*MachineState, error) {
 	}
 	states := make([]*MachineState, 0, len(machines))
 	for _, machine := range machines {
-		state, err := Stat(machine)
+		// The names come straight from ListNames, so the existence check
+		// Stat does (another ListNames per machine) would be redundant.
+		state, err := doStat(machine)
 		if err != nil {
 			return nil, fmt.Errorf("failed to state machine %q: %w", machine, err)
 		}

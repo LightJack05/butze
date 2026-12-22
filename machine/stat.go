@@ -31,7 +31,12 @@ func Stat(name string) (*MachineState, error) {
 	if !exists {
 		return nil, fmt.Errorf("machine does not exist.")
 	}
+	return doStat(name)
+}
 
+// doStat queries the state of a machine without checking that it exists and
+// is owned by butze. Only use it for names that just came from ListNames.
+func doStat(name string) (*MachineState, error) {
 	state := &MachineState{
 		Name: name,
 	}
