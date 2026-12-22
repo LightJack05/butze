@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"sync"
 
@@ -26,9 +27,14 @@ func (c *MachineCreateCmd) Run() error {
 		return fmt.Errorf("request is invalid: %w", err)
 	}
 
+	// Drop repeated names so two goroutines never create the same machine.
+	// Order doesn't matter, the machines are created concurrently anyway.
+	names := slices.Clone(c.Names)
+	slices.Sort(names)
+	names = slices.Compact(names)
 	var wg sync.WaitGroup
-	createErrors := make(chan error, len(c.Names))
-	for _, name := range c.Names {
+	createErrors := make(chan error, len(names))
+	for _, name := range names {
 		wg.Go(func() {
 			createErrors <- createMachine(name, c, dirMounts)
 		})
