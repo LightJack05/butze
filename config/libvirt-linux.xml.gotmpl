@@ -57,17 +57,17 @@
   <devices>
     <disk type='file' device='disk'>
       <driver name='qemu' type='qcow2' discard='unmap'/>
-      <source file='{{ .Config.OverlayDiskPath }}'/>
+      <source file='{{ html .Config.OverlayDiskPath }}'/>
       <backingStore type='file'>
         <format type='qcow2'/>
-        <source file='{{ .Config.BackingDiskPath }}'/>
+        <source file='{{ html .Config.BackingDiskPath }}'/>
       </backingStore>
       <target dev='vda' bus='virtio'/>
     </disk>
 
     <disk type='file' device='disk'>
       <driver name='qemu' type='qcow2' discard='unmap'/>
-      <source file='{{ .Config.DataDiskPath }}'/>
+      <source file='{{ html .Config.DataDiskPath }}'/>
       <target dev='vdb' bus='virtio'/>
       <serial>butze-data</serial>
     </disk>
