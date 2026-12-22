@@ -9,7 +9,6 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
-	"slices"
 	"syscall"
 	"time"
 
@@ -32,7 +31,7 @@ const (
 )
 
 func Build(imageName string) (generation string, err error) {
-	exists, err := isImageExists(imageName)
+	exists, err := Exists(imageName)
 	if err != nil {
 		return "", fmt.Errorf("failed to build image: %w", err)
 	}
@@ -99,14 +98,6 @@ func Build(imageName string) (generation string, err error) {
 	}
 
 	return timestamp, nil
-}
-
-func isImageExists(imageName string) (bool, error) {
-	images, err := List()
-	if err != nil {
-		return false, fmt.Errorf("failed to check if image exists: %w", err)
-	}
-	return slices.Contains(images, imageName), nil
 }
 
 func getImagePath(imageName string) string {
