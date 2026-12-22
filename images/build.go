@@ -149,7 +149,7 @@ container:
 			"--name", containerName,
 			"--device", "/dev/kvm",
 			"-e", containerNixConfig,
-			"-v", imagePath+":/src",
+			"-v", imagePath+":/src:ro",
 			"-v", destinationPath+":/out",
 			config.CurrentConfig.BuilderImage,
 			"sh", "-c", containerBuildScript,
