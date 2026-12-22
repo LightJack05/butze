@@ -78,12 +78,11 @@ type VMDefaults struct {
 	// libvirt machine type, e.g. 'q35' (x86_64) or 'virt' (aarch64).
 	MachineType string `yaml:"machine_type"`
 	// Mount provider for shared directories: 'virtiofs' or '9p'.
-	MountProvider     MountProvider `yaml:"mount_provider"`
-	CPUCores          int64         `yaml:"cpu_cores"`
-	MemoryMB          int64         `yaml:"memory_mb"`
-	DataDiskSizeGB    int64         `yaml:"data_disk_size_gb"`
-	NestedVirtEnabled bool          `yaml:"nested_virt_enabled"`
-	DirMounts         []string      `yaml:"dir_mounts"`
+	MountProvider  MountProvider `yaml:"mount_provider"`
+	CPUCores       int64         `yaml:"cpu_cores"`
+	MemoryMB       int64         `yaml:"memory_mb"`
+	DataDiskSizeGB int64         `yaml:"data_disk_size_gb"`
+	DirMounts      []string      `yaml:"dir_mounts"`
 	// Guest UID/GID that owns directory mounts (virtiofs only).
 	MountUID int64 `yaml:"mount_uid"`
 	MountGID int64 `yaml:"mount_gid"`
@@ -97,19 +96,18 @@ func NewConfig() *Config {
 		BuilderMode:  BuilderModeHost,
 		BuilderImage: "docker.io/nixos/nix:latest",
 		VMDefaults: VMDefaults{
-			Image:             "default",
-			DomainType:        osDefaultDomainType[runtime.GOOS],
-			CPUArchitecture:   archDefaultCPUArchitecture[runtime.GOARCH],
-			MachineType:       archDefaultMachineType[runtime.GOARCH],
-			MountProvider:     osDefaultMountProvider[runtime.GOOS],
-			CPUCores:          2,
-			MemoryMB:          2048,
-			DataDiskSizeGB:    10,
-			NestedVirtEnabled: false,
-			DirMounts:         nil,
-			MountUID:          1000,
-			MountGID:          1000,
-			NetworkBridge:     "virbr0",
+			Image:           "default",
+			DomainType:      osDefaultDomainType[runtime.GOOS],
+			CPUArchitecture: archDefaultCPUArchitecture[runtime.GOARCH],
+			MachineType:     archDefaultMachineType[runtime.GOARCH],
+			MountProvider:   osDefaultMountProvider[runtime.GOOS],
+			CPUCores:        2,
+			MemoryMB:        2048,
+			DataDiskSizeGB:  10,
+			DirMounts:       nil,
+			MountUID:        1000,
+			MountGID:        1000,
+			NetworkBridge:   "virbr0",
 		},
 	}
 }
