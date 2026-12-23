@@ -1,28 +1,10 @@
 {
   "nodes": {
-    "generalLib": {
-      "inputs": {
-        "nixpkgs": "nixpkgs"
-      },
-      "locked": {
-        "dir": "lib/general",
-        "lastModified": 1794744085,
-        "narHash": "sha256-9feJKSoC7buok+tCsZZILbWgoUlC6YXm8rA9W6KoDkc=",
-        "ref": "refs/heads/main",
-        "rev": "c8942137f85aabb2d1ce9e966c02ef4fa10a592f",
-        "revCount": 20,
-        "type": "git",
-        "url": "https://github.com/LightJack05/nix-library"
-      },
-      "original": {
-        "dir": "lib/general",
-        "type": "git",
-        "url": "https://github.com/LightJack05/nix-library"
-      }
-    },
     "go-license-collector": {
       "inputs": {
-        "nixpkgs": "nixpkgs_2"
+        "nixpkgs": [
+          "nixpkgs"
+        ]
       },
       "locked": {
         "lastModified": 1766588125,
@@ -36,47 +18,6 @@
         "owner": "LightJack05",
         "repo": "go-license-collector",
         "type": "github"
-      }
-    },
-    "goLicenseCollectorLib": {
-      "inputs": {
-        "go-license-collector": "go-license-collector",
-        "nixpkgs": "nixpkgs_3"
-      },
-      "locked": {
-        "dir": "lib/go-license-collector",
-        "lastModified": 1794744085,
-        "narHash": "sha256-9feJKSoC7buok+tCsZZILbWgoUlC6YXm8rA9W6KoDkc=",
-        "ref": "refs/heads/main",
-        "rev": "c8942137f85aabb2d1ce9e966c02ef4fa10a592f",
-        "revCount": 20,
-        "type": "git",
-        "url": "https://github.com/LightJack05/nix-library"
-      },
-      "original": {
-        "dir": "lib/go-license-collector",
-        "type": "git",
-        "url": "https://github.com/LightJack05/nix-library"
-      }
-    },
-    "goShell": {
-      "inputs": {
-        "nixpkgs": "nixpkgs_4"
-      },
-      "locked": {
-        "dir": "shells/go",
-        "lastModified": 1794744085,
-        "narHash": "sha256-9feJKSoC7buok+tCsZZILbWgoUlC6YXm8rA9W6KoDkc=",
-        "ref": "refs/heads/main",
-        "rev": "c8942137f85aabb2d1ce9e966c02ef4fa10a592f",
-        "revCount": 20,
-        "type": "git",
-        "url": "https://github.com/LightJack05/nix-library"
-      },
-      "original": {
-        "dir": "shells/go",
-        "type": "git",
-        "url": "https://github.com/LightJack05/nix-library"
       }
     },
     "nixpkgs": {
@@ -95,75 +36,10 @@
         "type": "github"
       }
     },
-    "nixpkgs_2": {
-      "locked": {
-        "lastModified": 1797975136,
-        "narHash": "sha256-DUUFYnskfbKiRDuDgwMwQBhKf7Yma2YYUcEKtW246BE=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "8af9b69a17ac3e144251063ae9121d94ecde78ea",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs_3": {
-      "locked": {
-        "lastModified": 1797493581,
-        "narHash": "sha256-HMxPvn+E8xe2pPmMSAfY5wTMsLiTMo8adcwFCTZ0T9A=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixpkgs-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs_4": {
-      "locked": {
-        "lastModified": 1795371335,
-        "narHash": "sha256-oa2P5WZer1A4wuhatl92JyHHEjrrOdIyuvTuI5LUi9Q=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "619c39f6eac5d1ed6b8f073a9414baf7034b2356",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixpkgs-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs_5": {
-      "locked": {
-        "lastModified": 1795371335,
-        "narHash": "sha256-oa2P5WZer1A4wuhatl92JyHHEjrrOdIyuvTuI5LUi9Q=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "619c39f6eac5d1ed6b8f073a9414baf7034b2356",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixpkgs-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
     "root": {
       "inputs": {
-        "generalLib": "generalLib",
-        "goLicenseCollectorLib": "goLicenseCollectorLib",
-        "goShell": "goShell",
-        "nixpkgs": "nixpkgs_5"
+        "go-license-collector": "go-license-collector",
+        "nixpkgs": "nixpkgs"
       }
     }
   },

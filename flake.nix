@@ -2,19 +2,18 @@
     description = "Dev Shell, Packages and NixOS modules for butze";
     inputs = {
         nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-        goShell.url = "git+https://github.com/LightJack05/nix-library?dir=shells/go";
-        generalLib.url = "git+https://github.com/LightJack05/nix-library?dir=lib/general";
-        goLicenseCollectorLib.url = "git+https://github.com/LightJack05/nix-library?dir=lib/go-license-collector";
+        go-license-collector = {
+            url = "github:LightJack05/go-license-collector";
+            inputs.nixpkgs.follows = "nixpkgs";
+        };
     };
     outputs =
         {
             self,
             nixpkgs,
-            goShell,
-            generalLib,
-            goLicenseCollectorLib,
+            go-license-collector,
             ...
-        }@inputs:
+        }:
         let
             systems = [
                 "x86_64-linux"
@@ -29,16 +28,25 @@
                 system:
                 let
                     pkgs = nixpkgs.legacyPackages.${system};
-                    optionalPackages = goLicenseCollectorLib.packages.${system};
                 in
                 {
                     default = pkgs.mkShell {
                         name = "go-dev-shell";
-                        packages =
-                            goShell.shellConfig.${system}.packages
-                            ++ generalLib.packages.${system}
-                            ++ optionalPackages;
-                        shellHook = goShell.shellConfig.${system}.shellHook + generalLib.shellHook;
+                        packages = with pkgs; [
+                            go
+                            gopls
+                            gotools
+                            delve
+                            curl
+                            gnumake
+                            jq
+                            git
+                            go-license-collector.packages.${system}.go-license-collector
+                        ];
+                        shellHook = ''
+                            echo "Go development shell"
+                            go version
+                        '';
                     };
                 }
             );
