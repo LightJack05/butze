@@ -16,3 +16,41 @@ jobs:
 
       - name: Build
         run: nix develop --command go build .
+
+  nix-package:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31.10.6
+        with:
+          nix_path: nixpkgs=channel:nixos-unstable
+
+      # Also catches a stale vendorHash after go.mod/go.sum changes.
+      - name: Build Nix package
+        run: nix build .#butze --no-link -L
+
+  arch-package:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+
+    steps:
+      # Without git in the container, actions/checkout downloads a tarball with no history.
+      - name: Install git
+        run: pacman -Syu --noconfirm --needed git
+
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Build Arch package
+        run: packaging/arch/ci-build.sh "$GITHUB_WORKSPACE" "$GITHUB_SHA" dist
+
+      - name: Upload Arch package
+        uses: actions/upload-artifact@v7
+        with:
+          name: arch-package
+          path: dist/*.pkg.tar.zst
+          retention-days: 7

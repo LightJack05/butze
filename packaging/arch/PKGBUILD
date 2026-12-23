@@ -1,0 +1,66 @@
+# Maintainer: LightJack05
+
+pkgname=butze-git
+_pkgname=butze
+pkgver=r0
+pkgrel=1
+pkgdesc='On-demand development VMs built from NixOS flakes, run under libvirt'
+arch=('x86_64' 'aarch64')
+url='https://github.com/LightJack05/butze'
+license=('MIT')
+depends=(
+  'glibc'
+  'libvirt'
+  'qemu'          # any flavour: qemu-base, qemu-desktop, qemu-full
+  'qemu-img'
+  'qemu-common'   # qemu-bridge-helper
+  'virtiofsd'     # directory mounts (the default mount type on Linux)
+)
+makedepends=('git' 'go')
+optdepends=(
+  'nix: build images on the host'
+  'podman: build images in a container'
+  'docker: build images in a container'
+  'openssh: butze machine ssh'
+)
+provides=("$_pkgname")
+conflicts=("$_pkgname")
+source=("$_pkgname::git+$url.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$_pkgname"
+  # Use release tags once they exist, fall back to revision count + hash.
+  if git describe --tags >/dev/null 2>&1; then
+    git describe --long --tags --abbrev=7 | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+  else
+    printf 'r%s.%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+  fi
+}
+
+prepare() {
+  cd "$_pkgname"
+  export GOPATH="$srcdir/gopath"
+  export GOTOOLCHAIN=local  # never download a toolchain; fail if system Go is too old
+  go mod download -modcacherw -x
+}
+
+build() {
+  cd "$_pkgname"
+  export GOPATH="$srcdir/gopath"
+  export GOTOOLCHAIN=local  # never download a toolchain; fail if system Go is too old
+  export CGO_CPPFLAGS="$CPPFLAGS"
+  export CGO_CFLAGS="$CFLAGS"
+  export CGO_CXXFLAGS="$CXXFLAGS"
+  export CGO_LDFLAGS="$LDFLAGS"
+  export GOFLAGS='-buildmode=pie -trimpath -ldflags=-linkmode=external -mod=readonly -modcacherw'
+  go build -o "$_pkgname" .
+}
+
+package() {
+  cd "$_pkgname"
+  install -Dm755 "$_pkgname" -t "$pkgdir/usr/bin"
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/$_pkgname"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  cp -r LICENSES "$pkgdir/usr/share/licenses/$pkgname/third-party"
+}
