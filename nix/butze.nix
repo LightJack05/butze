@@ -1,7 +1,7 @@
 # Baseline configuration for a NixOS system that can boot in butze.
 # Be careful when overriding defaults in here, since it may cause Butze to not correctly interact with your VM.
 # Some options in here also minimize the nixos installation to make it boot faster.
-{ ... }:
+{ lib, ... }:
 {
     ### Core System
     # Boot
@@ -56,8 +56,9 @@
     ];
 
     ### System configuration
-    # Initial default, overridden by systemd credential on bootup
-    networking.hostName = "nixos";
+    # Leave the static hostname unset so NixOS doesn't write /etc/hostname.
+    # systemd then picks up the hostname from the system.hostname credential passed by butze.
+    networking.hostName = lib.mkDefault "";
     # Disable the arp probe for dhcpcd, it's useless in libvirt bridge networks, and takes some time
     networking.dhcpcd.extraConfig = "noarp";
 

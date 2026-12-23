@@ -34,6 +34,7 @@
       {{- if .Config.DirMounts }}
       <entry>io.systemd.credential.binary:fstab.extra={{ .TemplateInputs.FstabExtra }}</entry>
       {{- end }}
+      <entry>io.systemd.credential:system.hostname={{ .Config.Name }}</entry>
     </oemStrings>
   </sysinfo>
 
