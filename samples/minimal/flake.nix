@@ -1,16 +1,23 @@
 {
-    inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-
-    outputs = { self, nixpkgs }: {
-        nixosConfigurations.butze = nixpkgs.lib.nixosSystem {
-            system = "x86_64-linux";
-            modules = [
-                ./configuration.nix
-                ./fs.nix
-                ./packages.nix
-                ./user.nix
-                ./ssh.nix
-            ];
-        };
+    inputs = {
+        nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+        butze.url = "github:LightJack05/butze";
     };
+
+    outputs =
+        {
+            self,
+            nixpkgs,
+            butze,
+        }:
+        {
+            nixosConfigurations.butze = nixpkgs.lib.nixosSystem {
+                system = "x86_64-linux";
+                modules = [
+                    butze.nixosModules.butze
+                    butze.nixosModules.butze-user
+                    ./packages.nix
+                ];
+            };
+        };
 }
