@@ -22,6 +22,7 @@
                 "aarch64-darwin"
             ];
             forAllSystems = nixpkgs.lib.genAttrs systems;
+            butzeVersion = "0.0.0-${self.shortRev or self.dirtyShortRev or "unknown"}";
         in
         {
             devShells = forAllSystems (
@@ -50,6 +51,21 @@
                     };
                 }
             );
+            packages = forAllSystems (
+                system:
+                let
+                    pkgs = nixpkgs.legacyPackages.${system};
+                in
+                {
+                    butze = pkgs.callPackage ./packaging/nix/package.nix { version = butzeVersion; };
+                    default = self.packages.${system}.butze;
+                }
+            );
+
+            overlays.default = final: prev: {
+                butze = final.callPackage ./packaging/nix/package.nix { version = butzeVersion; };
+            };
+
             nixosModules = {
                 default = self.nixosModules.butze;
                 butze = ./nix/butze.nix;
