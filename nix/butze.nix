@@ -81,8 +81,8 @@
         enable = true;
         generateHostKeys = true;
         settings = {
-            PasswordAuthentication = false;
-            KbdInteractiveAuthentication = false;
+            PasswordAuthentication = true;
+            KbdInteractiveAuthentication = true;
             PermitRootLogin = "no";
         };
     };
