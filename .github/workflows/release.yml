@@ -36,3 +36,32 @@ jobs:
           prerelease: true
           draft: false
 
+  arch-package:
+    needs: semver
+    if: ${{ needs.semver.outputs.tag != '' }}
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+
+    permissions:
+      contents: write
+
+    steps:
+      # Without git in the container, actions/checkout downloads a tarball with no history.
+      - name: Install tools
+        run: pacman -Syu --noconfirm --needed git github-cli
+
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.semver.outputs.tag }}
+          fetch-depth: 0
+
+      # The tag points at the pushed commit, so pkgver() resolves to the release version.
+      - name: Build Arch package
+        run: packaging/arch/ci-build.sh "$GITHUB_WORKSPACE" "$GITHUB_SHA" dist
+
+      - name: Attach Arch package to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.semver.outputs.tag }}
+        run: gh release upload "$TAG" dist/*.pkg.tar.zst --repo "$GITHUB_REPOSITORY"
+
