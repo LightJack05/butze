@@ -5,12 +5,7 @@ type CLI struct {
 	Quiet   bool `short:"q" xor:"verbosity" help:"Hide progress messages and the output of invoked commands (it is still shown if they fail)."`
 	Verbose bool `short:"v" xor:"verbosity" help:"Show additional debug output."`
 
-	Create MachineCreateCmd `cmd:"" help:"Alias for 'butze machine create'."`
-	Delete MachineDeleteCmd `cmd:"" aliases:"rm" help:"Alias for 'butze machine delete'."`
-	Rebase MachineRebaseCmd `cmd:"" help:"Alias for 'butze machine rebase'."`
-	Start  MachineStartCmd  `cmd:"" help:"Alias for 'butze machine start'."`
-	Stop   MachineStopCmd   `cmd:"" help:"Alias for 'butze machine stop'."`
-	List   MachineListCmd   `cmd:"" aliases:"ls" help:"Alias for 'butze machine list'."`
+	MachineCommonCmds `embed:"" group:"Shortcuts (for 'butze machine ...')"`
 
 	Machine    MachineCmd     `cmd:"" aliases:"machines" help:"Manage machines."`
 	Image      ImageCmd       `cmd:"" aliases:"images" help:"Manage image configurations."`
@@ -19,14 +14,20 @@ type CLI struct {
 
 // MachineCmd groups the machine subcommands.
 type MachineCmd struct {
-	Create  MachineCreateCmd  `cmd:"" help:"Create a new machine."`
-	Delete  MachineDeleteCmd  `cmd:"" aliases:"rm" help:"Delete a machine."`
-	Rebase  MachineRebaseCmd  `cmd:"" help:"Rebase a machine onto a new base image."`
-	Start   MachineStartCmd   `cmd:"" help:"Start a machine that is currently shut down."`
-	Stop    MachineStopCmd    `cmd:"" help:"Stop a machine that is currently running."`
-	List    MachineListCmd    `cmd:"" aliases:"ls" help:"List existing machines"`
-	Console MachineConsoleCmd `cmd:"" help:"Connect to the serial console of the machine (invokes 'virsh console')."`
-	SSH     MachineSSHCmd     `cmd:"" help:"Connect to a machine via SSH. NOTE: Host keys will not be checked."`
+	MachineCommonCmds `embed:""`
+	Console           MachineConsoleCmd `cmd:"" help:"Connect to the serial console of the machine (invokes 'virsh console')."`
+	SSH               MachineSSHCmd     `cmd:"" help:"Connect to a machine via SSH. NOTE: Host keys will not be checked."`
+}
+
+// MachineCommonCmds are the machine subcommands that are also available
+// directly at the root (e.g. 'butze ls' for 'butze machine ls').
+type MachineCommonCmds struct {
+	Create MachineCreateCmd `cmd:"" help:"Create a new machine."`
+	Delete MachineDeleteCmd `cmd:"" aliases:"rm" help:"Delete a machine."`
+	Rebase MachineRebaseCmd `cmd:"" help:"Rebase a machine onto a new base image."`
+	Start  MachineStartCmd  `cmd:"" help:"Start a machine that is currently shut down."`
+	Stop   MachineStopCmd   `cmd:"" help:"Stop a machine that is currently running."`
+	List   MachineListCmd   `cmd:"" aliases:"ls" help:"List existing machines"`
 }
 
 // ImageCmd groups the image subcommands.
