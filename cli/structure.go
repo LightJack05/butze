@@ -12,12 +12,13 @@ type CLI struct {
 
 // MachineCmd groups the machine subcommands.
 type MachineCmd struct {
-	Create MachineCreateCmd `cmd:"" help:"Create a new machine."`
-	Delete MachineDeleteCmd `cmd:"" help:"Delete a machine."`
-	Rebase MachineRebaseCmd `cmd:"" help:"Rebase a machine onto a new base image."`
-	Start  MachineStartCmd  `cmd:"" help:"Start a machine that is currently shut down."`
-	Stop   MachineStopCmd   `cmd:"" help:"Stop a machine that is currently running."`
-	List   MachineListCmd   `cmd:"" help:"List existing machines"`
+	Create  MachineCreateCmd  `cmd:"" help:"Create a new machine."`
+	Delete  MachineDeleteCmd  `cmd:"" help:"Delete a machine."`
+	Rebase  MachineRebaseCmd  `cmd:"" help:"Rebase a machine onto a new base image."`
+	Start   MachineStartCmd   `cmd:"" help:"Start a machine that is currently shut down."`
+	Stop    MachineStopCmd    `cmd:"" help:"Stop a machine that is currently running."`
+	List    MachineListCmd    `cmd:"" help:"List existing machines"`
+	Console MachineConsoleCmd `cmd:"" help:"Connect to the serial console of the machine (invokes 'virsh console')."`
 }
 
 // ImageCmd groups the image subcommands.
@@ -30,6 +31,10 @@ type ImageCmd struct {
 type GenerationsCmd struct {
 	List   GenerationsListCmd   `cmd:"" help:"List generations for an image found."`
 	Delete GenerationsDeleteCmd `cmd:"" help:"Deletes a generation of an image."`
+}
+
+type MachineConsoleCmd struct {
+	Name string `arg:"" help:"The machine to connect to."`
 }
 
 // MachineCreateCmd creates one or more machines. Unset flags fall back to
