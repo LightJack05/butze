@@ -70,6 +70,11 @@ type MachineCreateCmd struct {
 
 // MachineListCmd lists all machines managed by butze.
 type MachineListCmd struct {
+	NoHeader   bool   `help:"Omit header when printing output"`
+	Image      string `help:"Filter machines by base image."`
+	Generation string `help:"Filter machines by image generation."`
+	PowerState string `help:"Filter machines by power-state. Possible values: 'on', 'off'."`
+	NamesOnly  bool   `help:"Only print names and omit other data."`
 }
 
 // MachineDeleteCmd deletes a machine and its disks.
