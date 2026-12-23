@@ -73,6 +73,10 @@ type Config struct {
 	BuilderImage string `yaml:"builder_image"`
 	// Default values used when creating new VMs. CLI flags take precedence.
 	VMDefaults VMDefaults `yaml:"vm_defaults"`
+	// Default user for connecting to a machine via SSH
+	SSHUser string `yaml:"ssh_user"`
+	// SSH Key to use when connecting to VMs. Passed to `ssh -i <ssh_key_file>`
+	SSHKeyFile string `yaml:"ssh_key_file"`
 }
 
 // VMDefaults holds the defaults for new machines.
@@ -104,6 +108,8 @@ func NewConfig() *Config {
 	return &Config{
 		BuilderMode:  BuilderModeHost,
 		BuilderImage: "docker.io/nixos/nix:latest",
+		SSHUser:      "",
+		SSHKeyFile:   "",
 		VMDefaults: VMDefaults{
 			Image:           "default",
 			DomainType:      osDefaultDomainType[runtime.GOOS],

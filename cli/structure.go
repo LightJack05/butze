@@ -19,6 +19,7 @@ type MachineCmd struct {
 	Stop    MachineStopCmd    `cmd:"" help:"Stop a machine that is currently running."`
 	List    MachineListCmd    `cmd:"" help:"List existing machines"`
 	Console MachineConsoleCmd `cmd:"" help:"Connect to the serial console of the machine (invokes 'virsh console')."`
+	SSH     MachineSSHCmd     `cmd:"" help:"Connect to a machine via SSH. NOTE: Host keys will not be checked."`
 }
 
 // ImageCmd groups the image subcommands.
@@ -35,6 +36,12 @@ type GenerationsCmd struct {
 
 type MachineConsoleCmd struct {
 	Name string `arg:"" help:"The machine to connect to."`
+}
+
+type MachineSSHCmd struct {
+	User string   `optional:"" help:"The user to use while connecting."`
+	Name string   `arg:"" help:"The machine to connect to."`
+	Args []string `arg:"" optional:"" passthrough:"" help:"Following SSH parameters, passed to SSH."`
 }
 
 // MachineCreateCmd creates one or more machines. Unset flags fall back to
