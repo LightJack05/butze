@@ -4,7 +4,6 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
-	"slices"
 	"strings"
 	"sync"
 
@@ -12,6 +11,7 @@ import (
 	"github.com/LightJack05/butze/generation"
 	"github.com/LightJack05/butze/images"
 	"github.com/LightJack05/butze/machine"
+	"github.com/LightJack05/butze/util"
 	"github.com/LightJack05/butze/virsh"
 )
 
@@ -30,9 +30,7 @@ func (c *MachineCreateCmd) Run() error {
 
 	// Drop repeated names so two goroutines never create the same machine.
 	// Order doesn't matter, the machines are created concurrently anyway.
-	names := slices.Clone(c.Names)
-	slices.Sort(names)
-	names = slices.Compact(names)
+	names := util.UniqStringSlice(c.Names)
 	var wg sync.WaitGroup
 	createErrors := make(chan error, len(names))
 	for _, name := range names {

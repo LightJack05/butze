@@ -22,11 +22,11 @@ type MachineCmd struct {
 // MachineCommonCmds are the machine subcommands that are also available
 // directly at the root (e.g. 'butze ls' for 'butze machine ls').
 type MachineCommonCmds struct {
-	Create MachineCreateCmd `cmd:"" help:"Create a new machine."`
-	Delete MachineDeleteCmd `cmd:"" aliases:"rm" help:"Delete a machine."`
-	Rebase MachineRebaseCmd `cmd:"" help:"Rebase a machine onto a new base image."`
-	Start  MachineStartCmd  `cmd:"" help:"Start a machine that is currently shut down."`
-	Stop   MachineStopCmd   `cmd:"" help:"Stop a machine that is currently running."`
+	Create MachineCreateCmd `cmd:"" help:"Create new machine(s) with given name(s)."`
+	Delete MachineDeleteCmd `cmd:"" aliases:"rm" help:"Delete machine(s) specified by name."`
+	Rebase MachineRebaseCmd `cmd:"" help:"Rebase machine(s) onto a new base image."`
+	Start  MachineStartCmd  `cmd:"" help:"Start machine(s)."`
+	Stop   MachineStopCmd   `cmd:"" help:"Stop machine(s)."`
 	List   MachineListCmd   `cmd:"" aliases:"ls" help:"List existing machines"`
 }
 
@@ -79,8 +79,8 @@ type MachineListCmd struct {
 
 // MachineDeleteCmd deletes a machine and its disks.
 type MachineDeleteCmd struct {
-	Name  string `arg:"" help:"The machine to delete."`
-	Force bool   `short:"f" help:"Force stop the machine before deleting it."`
+	Names []string `name:"name" arg:"" help:"The machine to delete."`
+	Force bool     `short:"f" help:"Force stop the machine before deleting it."`
 }
 
 // MachineRebaseCmd replaces a machine's root disk with one based on another
@@ -94,14 +94,14 @@ type MachineRebaseCmd struct {
 
 // MachineStartCmd starts a machine, optionally waiting until it has an IP.
 type MachineStartCmd struct {
-	Name string `arg:"" help:"The machine to start."`
-	Wait bool   `help:"Wait for the machine to be fully booted and ready to receive connections."`
+	Names []string `arg:"" help:"The machine(s) to start."`
+	Wait bool     `help:"Wait for the machine to be fully booted and ready to receive connections."`
 }
 
 // MachineStopCmd shuts a machine down, or kills it with --force.
 type MachineStopCmd struct {
-	Name  string `arg:"" help:"The machine to stop."`
-	Force bool   `short:"f" help:"Immediately kill the domain using 'virsh destroy'."`
+	Names []string `name:"name" arg:"" help:"The machine(s) to stop."`
+	Force bool     `short:"f" help:"Immediately kill the domain using 'virsh destroy'."`
 }
 
 // ImageListCmd lists the available image configurations.
