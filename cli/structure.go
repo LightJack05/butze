@@ -116,7 +116,7 @@ type GenerationsListCmd struct {
 // ImageBuildCmd builds a new generation of an image. It prints the generation
 // to stdout; everything else goes to stderr, and --quiet hides it.
 type ImageBuildCmd struct {
-	Image string `arg:"" help:"the image to build"`
+	Images []string `arg:"" name:"image" help:"the image to build"`
 }
 
 // GenerationsDeleteCmd deletes one or all generations of an image, refusing
