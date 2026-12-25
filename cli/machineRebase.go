@@ -38,9 +38,12 @@ func (c *MachineRebaseCmd) Run() error {
 func rebaseMachine(name string, c *MachineRebaseCmd) error {
 	imageTarget, generationTarget, err := getDefaultValuesForRebaseOp(name, c)
 	if err != nil {
-		return fmt.Errorf("could not determine implicit defaults for rebase: %w", err)
+		return fmt.Errorf("could not determine implicit defaults for rebase of machine %q: %w", name, err)
 	}
-	return machine.Rebase(name, imageTarget, generationTarget)
+	if err := machine.Rebase(name, imageTarget, generationTarget); err != nil {
+		return fmt.Errorf("unable to rebase machine %q: %w", name, err)
+	}
+	return nil
 }
 
 // getDefaultValuesForRebaseOp fills in the target image and generation, which

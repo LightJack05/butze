@@ -37,12 +37,12 @@ func deleteMachine(name string, c *MachineDeleteCmd) error {
 		}
 		if state.PowerState != machine.MachinePowerStateOff {
 			if err := machine.ForceStop(name); err != nil {
-				return fmt.Errorf("could not force-stop machine: %w", err)
+				return fmt.Errorf("could not force-stop machine %q: %w", name, err)
 			}
 		}
 	}
 	if err := machine.Delete(name); err != nil {
-		return fmt.Errorf("unable to delete machine: %w", err)
+		return fmt.Errorf("unable to delete machine %q: %w", name, err)
 	}
 	return nil
 }

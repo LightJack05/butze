@@ -32,12 +32,12 @@ func (c *MachineStartCmd) Run() error {
 
 func startMachine(name string, c *MachineStartCmd) error {
 	if err := machine.Start(name); err != nil {
-		return fmt.Errorf("unable to start machine: %w", err)
+		return fmt.Errorf("unable to start machine %q: %w", name, err)
 	}
 
 	if c.Wait {
 		if err := machine.Wait(name); err != nil {
-			return fmt.Errorf("failed to wait for machine: %w", err)
+			return fmt.Errorf("failed to wait for machine %q: %w", name, err)
 		}
 	}
 
