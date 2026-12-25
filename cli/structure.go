@@ -86,10 +86,10 @@ type MachineDeleteCmd struct {
 // MachineRebaseCmd replaces a machine's root disk with one based on another
 // image generation.
 type MachineRebaseCmd struct {
-	Name       string `arg:"" help:"The machine(s) to rebase."`
-	Image      string `name:"image" optional:"" help:"The new base image. (default: The current base image)"`
-	Generation string `name:"generation" optional:"" help:"The new generation of the image to rebase onto. (default: <latest>)"`
-	NoConfirm  bool   `name:"no-confirm" help:"Skip confirmation for destructive operations."`
+	Names      []string `arg:"" help:"The machine(s) to rebase."`
+	Image      string   `name:"image" optional:"" help:"The new base image. (default: The current base image)"`
+	Generation string   `name:"generation" optional:"" help:"The new generation of the image to rebase onto. (default: <latest>)"`
+	NoConfirm  bool     `name:"no-confirm" help:"Skip confirmation for destructive operations."`
 }
 
 // MachineStartCmd starts a machine, optionally waiting until it has an IP.
