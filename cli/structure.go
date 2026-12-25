@@ -23,7 +23,7 @@ type MachineCmd struct {
 // directly at the root (e.g. 'butze ls' for 'butze machine ls').
 type MachineCommonCmds struct {
 	Create MachineCreateCmd `cmd:"" help:"Create new machine(s) with given name(s)."`
-	Delete MachineDeleteCmd `cmd:"" aliases:"rm" help:"Delete machine(s) specified by name."`
+	Delete MachineDeleteCmd `cmd:"" aliases:"rm" help:"Delete machine(s) with given name(s)."`
 	Rebase MachineRebaseCmd `cmd:"" help:"Rebase machine(s) onto a new base image."`
 	Start  MachineStartCmd  `cmd:"" help:"Start machine(s)."`
 	Stop   MachineStopCmd   `cmd:"" help:"Stop machine(s)."`
@@ -55,7 +55,7 @@ type MachineSSHCmd struct {
 // MachineCreateCmd creates one or more machines. Unset flags fall back to
 // vm_defaults in the config.
 type MachineCreateCmd struct {
-	Names          []string `arg:"" name:"name" help:"Name of the machine(s) to create."`
+	Names          []string `arg:"" name:"name" help:"Name(s) of the machine(s) to create."`
 	Image          string   `help:"Image to use for the machine (default: vm_defaults.image, 'default')."`
 	Generation     string   `help:"Generation to use (default: <latest>)."`
 	Hypervisor     string   `help:"Hypervisor to use, one of: 'kvm' (linux), 'hvf' (macos), 'qemu' (default: vm_defaults.domain_type)."`
@@ -79,14 +79,14 @@ type MachineListCmd struct {
 
 // MachineDeleteCmd deletes a machine and its disks.
 type MachineDeleteCmd struct {
-	Names []string `name:"name" arg:"" help:"The machine to delete."`
+	Names []string `name:"name" arg:"" help:"The machine(s) to delete."`
 	Force bool     `short:"f" help:"Force stop the machine before deleting it."`
 }
 
 // MachineRebaseCmd replaces a machine's root disk with one based on another
 // image generation.
 type MachineRebaseCmd struct {
-	Name       string `arg:"" help:"The machine to rebase."`
+	Name       string `arg:"" help:"The machine(s) to rebase."`
 	Image      string `name:"image" optional:"" help:"The new base image. (default: The current base image)"`
 	Generation string `name:"generation" optional:"" help:"The new generation of the image to rebase onto. (default: <latest>)"`
 	NoConfirm  bool   `name:"no-confirm" help:"Skip confirmation for destructive operations."`
@@ -95,7 +95,7 @@ type MachineRebaseCmd struct {
 // MachineStartCmd starts a machine, optionally waiting until it has an IP.
 type MachineStartCmd struct {
 	Names []string `arg:"" help:"The machine(s) to start."`
-	Wait bool     `help:"Wait for the machine to be fully booted and ready to receive connections."`
+	Wait  bool     `help:"Wait for the machine to be fully booted and ready to receive connections."`
 }
 
 // MachineStopCmd shuts a machine down, or kills it with --force.
