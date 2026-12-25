@@ -2,6 +2,7 @@ package images
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -155,7 +156,8 @@ container:
 	{
 		// The container runs detached from our process tree, so signals to the
 		// client never reach the build. Name it so it can be killed on cancel.
-		containerName := fmt.Sprintf("butze-build-%d", os.Getpid())
+		// Add a random string in order to prevent name collisions
+		containerName := fmt.Sprintf("butze-build-%d-%s", os.Getpid(), rand.Text())
 		cmd := exec.CommandContext(ctx, containerTool, "run", "--rm",
 			"--name", containerName,
 			"--device", "/dev/kvm",
