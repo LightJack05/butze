@@ -5,6 +5,8 @@ type CLI struct {
 	Quiet   bool `short:"q" xor:"verbosity" help:"Hide progress messages and the output of invoked commands (it is still shown if they fail)."`
 	Verbose bool `short:"v" xor:"verbosity" help:"Show additional debug output."`
 
+	MachineCommonCmds `embed:"" group:"Shortcuts (for 'butze machine ...')"`
+
 	Machine    MachineCmd     `cmd:"" aliases:"machines" help:"Manage machines."`
 	Image      ImageCmd       `cmd:"" aliases:"images" help:"Manage image configurations."`
 	Generation GenerationsCmd `cmd:"" aliases:"gen,generations" help:"Manage image generations."`
@@ -12,14 +14,20 @@ type CLI struct {
 
 // MachineCmd groups the machine subcommands.
 type MachineCmd struct {
-	Create  MachineCreateCmd  `cmd:"" help:"Create a new machine."`
-	Delete  MachineDeleteCmd  `cmd:"" help:"Delete a machine."`
-	Rebase  MachineRebaseCmd  `cmd:"" help:"Rebase a machine onto a new base image."`
-	Start   MachineStartCmd   `cmd:"" help:"Start a machine that is currently shut down."`
-	Stop    MachineStopCmd    `cmd:"" help:"Stop a machine that is currently running."`
-	List    MachineListCmd    `cmd:"" help:"List existing machines"`
-	Console MachineConsoleCmd `cmd:"" help:"Connect to the serial console of the machine (invokes 'virsh console')."`
-	SSH     MachineSSHCmd     `cmd:"" help:"Connect to a machine via SSH. NOTE: Host keys will not be checked."`
+	MachineCommonCmds `embed:""`
+	Console           MachineConsoleCmd `cmd:"" help:"Connect to the serial console of the machine (invokes 'virsh console')."`
+	SSH               MachineSSHCmd     `cmd:"" help:"Connect to a machine via SSH. NOTE: Host keys will not be checked."`
+}
+
+// MachineCommonCmds are the machine subcommands that are also available
+// directly at the root (e.g. 'butze ls' for 'butze machine ls').
+type MachineCommonCmds struct {
+	Create MachineCreateCmd `cmd:"" help:"Create new machine(s) with given name(s)."`
+	Delete MachineDeleteCmd `cmd:"" aliases:"rm" help:"Delete machine(s) with given name(s)."`
+	Rebase MachineRebaseCmd `cmd:"" help:"Rebase machine(s) onto a new base image."`
+	Start  MachineStartCmd  `cmd:"" help:"Start machine(s)."`
+	Stop   MachineStopCmd   `cmd:"" help:"Stop machine(s)."`
+	List   MachineListCmd   `cmd:"" aliases:"ls" help:"List existing machines"`
 }
 
 // ImageCmd groups the image subcommands.
@@ -47,7 +55,7 @@ type MachineSSHCmd struct {
 // MachineCreateCmd creates one or more machines. Unset flags fall back to
 // vm_defaults in the config.
 type MachineCreateCmd struct {
-	Names          []string `arg:"" name:"name" help:"Name of the machine(s) to create."`
+	Names          []string `arg:"" name:"name" help:"Name(s) of the machine(s) to create."`
 	Image          string   `help:"Image to use for the machine (default: vm_defaults.image, 'default')."`
 	Generation     string   `help:"Generation to use (default: <latest>)."`
 	Hypervisor     string   `help:"Hypervisor to use, one of: 'kvm' (linux), 'hvf' (macos), 'qemu' (default: vm_defaults.domain_type)."`
@@ -62,33 +70,38 @@ type MachineCreateCmd struct {
 
 // MachineListCmd lists all machines managed by butze.
 type MachineListCmd struct {
+	NoHeader   bool   `help:"Omit header when printing output"`
+	Image      string `help:"Filter machines by base image."`
+	Generation string `help:"Filter machines by image generation."`
+	PowerState string `help:"Filter machines by power-state. Possible values: 'on', 'off'."`
+	NamesOnly  bool   `help:"Only print names and omit other data."`
 }
 
 // MachineDeleteCmd deletes a machine and its disks.
 type MachineDeleteCmd struct {
-	Name  string `arg:"" help:"The machine to delete."`
-	Force bool   `short:"f" help:"Force stop the machine before deleting it."`
+	Names []string `name:"name" arg:"" help:"The machine(s) to delete."`
+	Force bool     `short:"f" help:"Force stop the machine before deleting it."`
 }
 
 // MachineRebaseCmd replaces a machine's root disk with one based on another
 // image generation.
 type MachineRebaseCmd struct {
-	Name       string `arg:"" help:"The machine to rebase."`
-	Image      string `name:"image" optional:"" help:"The new base image. (default: The current base image)"`
-	Generation string `name:"generation" optional:"" help:"The new generation of the image to rebase onto. (default: <latest>)"`
-	NoConfirm  bool   `name:"no-confirm" help:"Skip confirmation for destructive operations."`
+	Names      []string `arg:"" help:"The machine(s) to rebase."`
+	Image      string   `name:"image" optional:"" help:"The new base image. (default: The current base image)"`
+	Generation string   `name:"generation" optional:"" help:"The new generation of the image to rebase onto. (default: <latest>)"`
+	NoConfirm  bool     `name:"no-confirm" help:"Skip confirmation for destructive operations."`
 }
 
 // MachineStartCmd starts a machine, optionally waiting until it has an IP.
 type MachineStartCmd struct {
-	Name string `arg:"" help:"The machine to start."`
-	Wait bool   `help:"Wait for the machine to be fully booted and ready to receive connections."`
+	Names []string `arg:"" help:"The machine(s) to start."`
+	Wait  bool     `help:"Wait for the machine to be fully booted and ready to receive connections."`
 }
 
 // MachineStopCmd shuts a machine down, or kills it with --force.
 type MachineStopCmd struct {
-	Name  string `arg:"" help:"The machine to stop."`
-	Force bool   `short:"f" help:"Immediately kill the domain using 'virsh destroy'."`
+	Names []string `name:"name" arg:"" help:"The machine(s) to stop."`
+	Force bool     `short:"f" help:"Immediately kill the domain using 'virsh destroy'."`
 }
 
 // ImageListCmd lists the available image configurations.
@@ -103,7 +116,7 @@ type GenerationsListCmd struct {
 // ImageBuildCmd builds a new generation of an image. It prints the generation
 // to stdout; everything else goes to stderr, and --quiet hides it.
 type ImageBuildCmd struct {
-	Image string `arg:"" help:"the image to build"`
+	Images []string `arg:"" name:"image" help:"the image to build"`
 }
 
 // GenerationsDeleteCmd deletes one or all generations of an image, refusing
@@ -111,7 +124,7 @@ type ImageBuildCmd struct {
 type GenerationsDeleteCmd struct {
 	NoConfirm  bool   `help:"Do not ask for confirmation before deleting the generation."`
 	All        bool   `help:"Delete all generations for this image."`
-	Unused     bool   `help:"Currently not implemented. RESERVED: Will delete all unused generations of this image."`
+	Unused     bool   `help:"Deletes all unused generations of this image."`
 	Image      string `arg:"" help:"The image to delete a generation for."`
 	Generation string `arg:"" optional:"" help:"The generation to delete."`
 }
