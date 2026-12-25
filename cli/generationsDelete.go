@@ -3,6 +3,7 @@ package cli
 import (
 	"errors"
 	"fmt"
+	"os"
 	"strings"
 
 	"github.com/LightJack05/butze/generation"
@@ -82,10 +83,15 @@ func deleteUnusedGenerations(c *GenerationsDeleteCmd) error {
 	if err != nil {
 		return fmt.Errorf("failed to filter for deletable generations: %w", err)
 	}
+	if len(generationsToDelete) < 1 {
+		// nothing to do!
+		util.Progress("No image generations for %q are unused. Nothing to do!", c.Image)
+		return nil
+	}
 	// ask as late as possible
 	if !c.NoConfirm {
-		util.Progress("The following generations of image %q are unused and will be deleted:\n", c.Image)
-		util.Progress(strings.Join(generationsToDelete, "\n"))
+		fmt.Fprintf(os.Stderr, "The following generations of image %q are unused and will be deleted:\n", c.Image)
+		fmt.Fprintf(os.Stderr, "%s\n\n", strings.Join(generationsToDelete, "\n"))
 		if !util.IsUserYesNoDefaultNo("Are you sure you want to continue? [y/N] ") {
 			util.Progress("Aborted.")
 			return nil
