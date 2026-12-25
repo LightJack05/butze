@@ -2,7 +2,6 @@ package machine
 
 import (
 	"fmt"
-	"os"
 	"strings"
 
 	"github.com/LightJack05/butze/virsh"
@@ -33,7 +32,10 @@ func ListNames() ([]string, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to list all VMs: %w", err)
 	}
-	ourVMs := filterVMsByMetadata(all)
+	ourVMs, err := filterVMsByMetadata(all)
+	if err != nil {
+		return nil, fmt.Errorf("unable to filter VMs: %w", err)
+	}
 	return ourVMs, nil
 }
 
@@ -48,17 +50,16 @@ func allVMs() ([]string, error) {
 
 // filterVMsByMetadata returns the VMs managed by butze, skipping VMs that can't
 // be checked with a warning.
-func filterVMsByMetadata(names []string) []string {
+func filterVMsByMetadata(names []string) ([]string, error) {
 	ourVMs := []string{}
 	for _, name := range names {
 		owned, err := IsVMOwned(name)
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "WARNING: ignoring VM %q due to error: %s\n", name, err)
-			continue
+			return nil, fmt.Errorf("failed to check if VM %q is owned by butze: %w", name, err)
 		}
 		if owned {
 			ourVMs = append(ourVMs, name)
 		}
 	}
-	return ourVMs
+	return ourVMs, nil
 }
