@@ -15,7 +15,9 @@ The directory name becomes the image name. Adjust the copy to your needs; butze 
 
 ## Writing your own image
 
-An image is a directory containing a `flake.nix`. butze relies on the following:
+An image is a directory containing a `flake.nix`. Files in it can be symlinks, e.g. when managed by home-manager: butze builds from a temporary copy with symlinks resolved. The flake therefore can't refer to files outside its directory by relative path.
+
+butze relies on the following:
 
 - **Build output:** the flake defines `nixosConfigurations.butze`, and butze builds its `config.system.build.images.qemu-efi` output. The machine boots it with UEFI.
 - **Data disk:** every machine gets a persistent data disk, attached as `/dev/disk/by-id/virtio-butze-data`. Mount it somewhere (the samples use `/data`) and keep anything there that should survive a rebase; everything else is reset.

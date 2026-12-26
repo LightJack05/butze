@@ -25,6 +25,11 @@ const (
 	// image in a VM.
 	containerNixConfig = "NIX_CONFIG=experimental-features = nix-command flakes\nextra-system-features = kvm"
 
+	// Copies the image source $1 to $2 with symlinks resolved, as neither nix nor
+	// a build container can follow links out of it (e.g. made by home-manager).
+	// Files from the nix store are read-only, so make the copy removable.
+	copySourceScript = `cp -rL "$1" "$2"; ret=$?; chmod -R u+w "$2"; exit $ret`
+
 	// Runs on the host: $1 is the image source, $2 the generation directory and
 	// $tmp a temporary directory for the result link.
 	plainBuildScript = `nix build --no-write-lock-file "$1#nixosConfigurations.butze.config.system.build.images.qemu-efi" --out-link "$tmp/result" && cp -rL --no-preserve=mode "$tmp"/result/*.qcow2 "$2/nixos.qcow2"`
@@ -66,8 +71,9 @@ func Build(imageName string) (generation string, err error) {
 	// Remove the generation directory unless the build produced a usable disk,
 	// so failed or interrupted builds don't linger as invalid generations.
 	// Deferred after stop() so it runs while signals are still trapped.
-	// Also removes the build's scratch space (e.g. the host-mode temp dir,
-	// whose result symlink would otherwise pin the image as a nix GC root).
+	// Also removes the build's scratch space (the copied image source and, in
+	// host mode, the result symlink, which would otherwise pin the image as a
+	// nix GC root).
 	var tmp string
 	defer func() {
 		if err == nil {
@@ -93,13 +99,15 @@ func Build(imageName string) (generation string, err error) {
 			err = fmt.Errorf("%w (additionally, failed to clean up incomplete image generation %s: %w)", err, imageDestination, rmErr)
 		}
 	}()
-	if config.CurrentConfig.BuilderMode == config.BuilderModeHost {
-		tmp, err = os.MkdirTemp(os.TempDir(), "butze-build")
-		if err != nil {
-			return "", fmt.Errorf("failed to create temporary directory for build: %w", err)
-		}
+	tmp, err = os.MkdirTemp(os.TempDir(), "butze-build")
+	if err != nil {
+		return "", fmt.Errorf("failed to create temporary directory for build: %w", err)
 	}
-	command := constructBuildCommand(ctx, imageSource, imageDestination, tmp)
+	resolvedSource := filepath.Join(tmp, "src")
+	if err := util.RunCmd(exec.CommandContext(ctx, "sh", "-c", copySourceScript, "butze-copy", imageSource, resolvedSource), false, true); err != nil {
+		return "", fmt.Errorf("failed to copy source of image %s: %w", imageName, err)
+	}
+	command := constructBuildCommand(ctx, resolvedSource, imageDestination, tmp)
 
 	if err := runBuildCommand(command); err != nil {
 		return "", fmt.Errorf("unable to build image %s: %w", imageName, err)
@@ -125,7 +133,7 @@ func getImageDestination(imageName, timestamp string) string {
 	return filepath.Join(config.ImageGenerationsDir, imageName, timestamp)
 }
 
-// removeBuildTempDir removes the host-mode temp build directory, if one was created.
+// removeBuildTempDir removes the temp build directory, if one was created.
 func removeBuildTempDir(tmp string) error {
 	if tmp == "" {
 		return nil
@@ -137,7 +145,7 @@ func removeBuildTempDir(tmp string) error {
 }
 
 // constructBuildCommand returns the build command. tmp is the temp build
-// directory and is only used in host mode.
+// directory, where host mode puts its result link.
 func constructBuildCommand(ctx context.Context, imagePath, destinationPath, tmp string) *exec.Cmd {
 	var containerTool string
 	switch config.CurrentConfig.BuilderMode {
