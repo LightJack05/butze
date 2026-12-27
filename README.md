@@ -5,6 +5,10 @@ butze manages on-demand development VMs. You describe a VM image as a NixOS flak
 > [!NOTE]
 > butze is in early development. It is used on Linux; macOS support is planned but untested, as I am missing the hardware. (and it will probably explode on MacOS immediately.)
 
+## Detailed docs
+
+If you want to run butze, check out the [full documentation](https://lightjack05.github.io/butze/).
+
 ## How it works
 
 butze works with three kinds of things:
