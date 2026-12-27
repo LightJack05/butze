@@ -40,9 +40,9 @@ func (c *MachineSSHCmd) Run() error {
 	var connectionSSHOpts []string
 
 	if config.CurrentConfig.IKnowWhatImDoingConfig.SSHOptsOverride == nil {
-		connectionSSHOpts = slices.Clone(config.CurrentConfig.IKnowWhatImDoingConfig.SSHOptsOverride)
-	} else {
 		connectionSSHOpts = slices.Clone(sshOpts)
+	} else {
+		connectionSSHOpts = slices.Clone(config.CurrentConfig.IKnowWhatImDoingConfig.SSHOptsOverride)
 	}
 	// Append the user's SSH Key if provided
 	if config.CurrentConfig.SSHKeyFile != "" {
