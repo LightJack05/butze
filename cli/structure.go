@@ -16,7 +16,6 @@ type CLI struct {
 type MachineCmd struct {
 	MachineCommonCmds `embed:""`
 	Console           MachineConsoleCmd `cmd:"" help:"Connect to the serial console of the machine (invokes 'virsh console')."`
-	SSH               MachineSSHCmd     `cmd:"" help:"Connect to a machine via SSH. NOTE: Host keys will not be checked."`
 }
 
 // MachineCommonCmds are the machine subcommands that are also available
@@ -28,6 +27,7 @@ type MachineCommonCmds struct {
 	Start  MachineStartCmd  `cmd:"" help:"Start machine(s)."`
 	Stop   MachineStopCmd   `cmd:"" help:"Stop machine(s)."`
 	List   MachineListCmd   `cmd:"" aliases:"ls" help:"List existing machines"`
+	SSH    MachineSSHCmd    `cmd:"" help:"Connect to a machine via SSH. NOTE: Host keys will not be checked."`
 }
 
 // ImageCmd groups the image subcommands.
