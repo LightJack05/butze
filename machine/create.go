@@ -55,7 +55,14 @@ func Create(machine *MachineDefinition) (err error) {
 
 // defineVM renders the domain XML and defines the machine with virsh.
 func defineVM(machine *MachineDefinition) error {
-	tmpl, err := template.New("vmlibvirt").Parse(config.MachineTemplate)
+	var tmpl *template.Template
+	var err error
+	if config.CurrentConfig.IKnowWhatImDoingConfig.LibvirtDomainXmlTemplateOverride == "" {
+		tmpl, err = template.New("vmlibvirt").Parse(config.MachineTemplate)
+	} else {
+		// Load the user-override template
+		tmpl, err = template.New("vmlibvirt").Parse(config.CurrentConfig.IKnowWhatImDoingConfig.LibvirtDomainXmlTemplateOverride)
+	}
 	if err != nil {
 		return fmt.Errorf("unable to parse template: %w", err)
 	}

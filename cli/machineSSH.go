@@ -36,7 +36,14 @@ func (c *MachineSSHCmd) Run() error {
 		c.User = config.CurrentConfig.SSHUser
 	}
 	// Copy so we don't edit the global default
-	connectionSSHOpts := slices.Clone(sshOpts)
+
+	var connectionSSHOpts []string
+
+	if config.CurrentConfig.IKnowWhatImDoingConfig.SSHOptsOverride == nil {
+		connectionSSHOpts = slices.Clone(config.CurrentConfig.IKnowWhatImDoingConfig.SSHOptsOverride)
+	} else {
+		connectionSSHOpts = slices.Clone(sshOpts)
+	}
 	// Append the user's SSH Key if provided
 	if config.CurrentConfig.SSHKeyFile != "" {
 		connectionSSHOpts = append(connectionSSHOpts, "-i", config.CurrentConfig.SSHKeyFile)
