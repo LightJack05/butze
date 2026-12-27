@@ -135,7 +135,7 @@ func NewConfig() *Config {
 		},
 		IKnowWhatImDoingConfig: IKnowWhatImDoingConfig{
 			LibvirtDomainXmlTemplateOverride: "",
-			SSHOptsOverride: nil,
+			SSHOptsOverride:                  nil,
 		},
 	}
 }
