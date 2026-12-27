@@ -76,7 +76,16 @@ type Config struct {
 	// Default user for connecting to a machine via SSH
 	SSHUser string `yaml:"ssh_user"`
 	// SSH Key to use when connecting to VMs. Passed to `ssh -i <ssh_key_file>`
-	SSHKeyFile string `yaml:"ssh_key_file"`
+	SSHKeyFile             string                 `yaml:"ssh_key_file"`
+	IKnowWhatImDoingConfig IKnowWhatImDoingConfig `yaml:"i_know_what_im_doing_config"`
+}
+
+// IKnowWhatImDoingConfig contains config options that touch core parts of butze and may cause it to operate in unexpected ways.
+type IKnowWhatImDoingConfig struct {
+	// LibvirtDomainXmlTemplateOverride overrides the template used for rendering the domain XML.
+	LibvirtDomainXmlTemplateOverride string `yaml:"libvirt_domain_xml_template_override"`
+	// SSHOptsOverride overrides the options passed to the ssh command for 'butze machine ssh <host>', injected before the user@host part.
+	SSHOptsOverride []string `yaml:"ssh_opts_override"`
 }
 
 // VMDefaults holds the defaults for new machines.
@@ -123,6 +132,10 @@ func NewConfig() *Config {
 			MountUID:        1000,
 			MountGID:        1000,
 			NetworkBridge:   "virbr0",
+		},
+		IKnowWhatImDoingConfig: IKnowWhatImDoingConfig{
+			LibvirtDomainXmlTemplateOverride: "",
+			SSHOptsOverride:                  nil,
 		},
 	}
 }
