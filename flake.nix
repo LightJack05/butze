@@ -43,6 +43,7 @@
                             jq
                             git
                             go-license-collector.packages.${system}.go-license-collector
+                            zensical
                         ];
                         shellHook = ''
                             echo "Go development shell"
