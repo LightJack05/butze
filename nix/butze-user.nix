@@ -19,4 +19,8 @@
         ];
         initialPassword = "dev";
     };
+
+    # The data disk's filesystem is created owned by root. Hand its top level to the user on boot,
+    # so persistent data can be stored without sudo. Not recursive, existing contents keep their owner.
+    systemd.tmpfiles.rules = [ "z /data 0755 dev dev -" ];
 }
