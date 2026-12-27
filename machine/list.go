@@ -45,7 +45,12 @@ func allVMs() ([]string, error) {
 	if err != nil {
 		return nil, fmt.Errorf("virsh failed (see output above for details): %w", err)
 	}
-	return strings.Split(strings.TrimSpace(string(out)), "\n"), nil
+	output := strings.Split(strings.TrimSpace(string(out)), "\n")
+	// If there is one empty string, there are no VMs. Ensure we don't pass "" to the metadata check.
+	if len(output) == 1 && output[0] == "" {
+		output = []string{}
+	}
+	return output, nil
 }
 
 // filterVMsByMetadata returns the VMs managed by butze, skipping VMs that can't
