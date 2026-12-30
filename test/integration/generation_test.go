@@ -5,44 +5,22 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"github.com/LightJack05/butze/config"
 	"github.com/LightJack05/butze/generation"
 	"github.com/LightJack05/butze/images"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 )
 
-// fakeNix stands in for `nix build`: it puts a disk image into the directory
-// given by --out-link, or fails if FAKE_NIX_FAIL is set.
-const fakeNix = `#!/bin/sh
-if [ -n "$FAKE_NIX_FAIL" ]; then
-	echo "fake nix: build failed" >&2
-	exit 1
-fi
-while [ $# -gt 0 ]; do
-	if [ "$1" = "--out-link" ]; then
-		mkdir "$2" && echo "built disk" > "$2/nixos-image.qcow2"
-		exit
-	fi
-	shift
-done
-echo "fake nix: no --out-link given" >&2
-exit 1
-`
-
 var _ = Describe("Generations of a built image", func() {
 	const (
 		image = "minimal"
 		older = "0000000001700000000"
 	)
-	var home string
 
 	// addOlderGeneration adds a generation as an earlier build left it.
 	addOlderGeneration := func() {
 		GinkgoHelper()
-		dir := filepath.Join(config.ImageGenerationsDir, image, older)
-		Expect(os.MkdirAll(dir, 0o750)).To(Succeed())
-		Expect(os.WriteFile(filepath.Join(dir, "nixos.qcow2"), []byte("older disk"), 0o640)).To(Succeed())
+		addGeneration(image, older)
 	}
 
 	build := func(name string) string {
@@ -53,26 +31,8 @@ var _ = Describe("Generations of a built image", func() {
 	}
 
 	BeforeEach(func() {
-		t := GinkgoT()
-
-		// Resolve all paths below a temporary home, the way main does.
-		home = t.TempDir()
-		t.Setenv("HOME", home)
-		t.Setenv("XDG_CONFIG_HOME", "")
-		t.Setenv("XDG_DATA_HOME", "")
-		config.Setup()
-		Expect(config.ImageGenerationsDir).To(HavePrefix(home))
-
-		bin := t.TempDir()
-		Expect(os.WriteFile(filepath.Join(bin, "nix"), []byte(fakeNix), 0o755)).To(Succeed())
-		t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
-		t.Setenv("FAKE_NIX_FAIL", "")
-
-		for _, name := range []string{image, "golang"} {
-			source := filepath.Join(config.ImagesDir, name)
-			Expect(os.MkdirAll(source, 0o750)).To(Succeed())
-			Expect(os.WriteFile(filepath.Join(source, "flake.nix"), []byte("{}"), 0o640)).To(Succeed())
-		}
+		addImage(image)
+		addImage("golang")
 	})
 
 	It("finds a generation that was just built", func() {
@@ -90,7 +50,7 @@ var _ = Describe("Generations of a built image", func() {
 		built := build(image)
 
 		disk := filepath.Join(home, ".local/share/butze/imageGenerations", image, built, "nixos.qcow2")
-		Expect(os.ReadFile(disk)).To(BeEquivalentTo("built disk\n"))
+		Expect(os.ReadFile(disk)).To(BeEquivalentTo("disk built by nix\n"))
 	})
 
 	It("points machines at the disk of the latest generation", func() {
@@ -99,7 +59,7 @@ var _ = Describe("Generations of a built image", func() {
 
 		latest, err := generation.Latest(image)
 		Expect(err).NotTo(HaveOccurred())
-		Expect(os.ReadFile(images.GetMachineBackingPath(image, latest))).To(BeEquivalentTo("built disk\n"))
+		Expect(os.ReadFile(images.GetMachineBackingPath(image, latest))).To(BeEquivalentTo("disk built by nix\n"))
 	})
 
 	It("makes a new build the latest and keeps the existing generation", func() {
@@ -112,7 +72,7 @@ var _ = Describe("Generations of a built image", func() {
 
 	It("does not offer the generation of a failed build", func() {
 		addOlderGeneration()
-		GinkgoT().Setenv("FAKE_NIX_FAIL", "1")
+		GinkgoT().Setenv("FAKE_FAIL", "nix")
 
 		_, err := images.Build(image)
 		Expect(err).To(HaveOccurred())
