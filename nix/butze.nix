@@ -11,7 +11,7 @@
 
     # Size of the root disk in the VM.
     # Override with mkForce if needed. Should be enough for most users.
-    virtualisation.diskSize = 20480;
+    virtualisation.diskSize = 65536;
     boot.growPartition = false;
 
     # Filesystems of a typical Butze VM
