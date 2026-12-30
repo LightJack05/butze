@@ -37,6 +37,8 @@
                             go
                             gopls
                             gotools
+                            # Runs the ginkgo version pinned in go.mod, as the CLI has to match the library.
+                            (writeShellScriptBin "ginkgo" ''exec go run github.com/onsi/ginkgo/v2/ginkgo "$@"'')
                             delve
                             curl
                             gnumake
