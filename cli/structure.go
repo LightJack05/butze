@@ -2,7 +2,7 @@ package cli
 
 // CLI is the root of the command line. Quiet and Verbose apply to all commands.
 type CLI struct {
-	Quiet   bool `short:"q" xor:"verbosity" help:"Hide progress messages and the output of invoked commands (it is still shown if they fail)."`
+	Quiet   bool `short:"q" xor:"verbosity" help:"Hide progress messages and the output of invoked commands."`
 	Verbose bool `short:"v" xor:"verbosity" help:"Show additional debug output."`
 
 	MachineCommonCmds `embed:"" group:"Shortcuts (for 'butze machine ...')"`
