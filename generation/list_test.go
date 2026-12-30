@@ -31,9 +31,14 @@ var _ = Describe("List", func() {
 		Expect(generation.List(testImage)).To(BeEmpty())
 	})
 
-	It("fails if the image was never built", func() {
-		_, err := generation.List(testImage)
-		Expect(err).To(HaveOccurred())
+	It("returns an empty list if the image was never built, and prints a warning", func() {
+		var gens []string
+		var err error
+
+		stderr := captureStderr(func() { gens, err = generation.List(testImage) })
+		Expect(err).NotTo(HaveOccurred())
+		Expect(gens).To(BeEmpty())
+		Expect(stderr).To(ContainSubstring("(Has the image been built yet?)"))
 	})
 
 	It("skips a generation without a base disk and warns about it", func() {
