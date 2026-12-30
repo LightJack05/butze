@@ -31,6 +31,10 @@ func List(image string) ([]string, error) {
 	generations := make([]string, 0)
 
 	for _, dirEntry := range imageGenerationsDirEntries {
+		if err := images.ValidateGenerationName(dirEntry.Name()); err != nil {
+			fmt.Fprintf(os.Stderr, "WARNING: Ignoring generation %q/%q with invalid name: %v\n", image, dirEntry.Name(), err)
+			continue
+		}
 		if dirEntry.IsDir() {
 			generationPath := filepath.Join(imageGenerationsDirPath, dirEntry.Name())
 			ok, err := isValidGeneration(generationPath)
