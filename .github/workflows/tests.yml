@@ -34,3 +34,33 @@ jobs:
           nix develop --command go run github.com/onsi/ginkgo/v2/ginkgo
           -p --randomize-all --keep-going --fail-on-pending --fail-on-empty
           --github-output ${{ matrix.packages }}
+
+  e2e:
+    # Pinned, as read-only mounts need libvirt 11 or newer.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v6
+
+      # Also makes /dev/kvm accessible.
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31.10.6
+        with:
+          nix_path: nixpkgs=channel:nixos-unstable
+
+      # The same steps as in docs/15-setup/20-regular-installation.md.
+      - name: Set up libvirt
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libvirt-daemon-system libvirt-clients qemu-system-x86 qemu-utils ovmf virtiofsd
+          sudo mkdir -p /etc/qemu
+          echo 'allow virbr0' | sudo tee /etc/qemu/bridge.conf
+          sudo chmod u+s /usr/lib/qemu/qemu-bridge-helper
+          sudo virsh net-list --name | grep -qx default || sudo virsh net-start default
+
+      - name: Run tests
+        run: >-
+          nix develop --command go run github.com/onsi/ginkgo/v2/ginkgo
+          -p --randomize-all --keep-going --fail-on-pending --fail-on-empty
+          --github-output --tags=e2e ./test/e2e
