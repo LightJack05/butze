@@ -22,7 +22,7 @@ vm_defaults:
 With it, `butze create my-machine` and `butze ssh my-machine` work without any further flags.
 
 > [!NOTE]
-> Butze refuses to run if an option has an invalid value, and names the option in the first line of the error. Options with a misspelled name are silently ignored.
+> Butze refuses to run if an option has an invalid value, and attempts to provide information on what is invalid. If the config does not parse, butze may not provide detailed information. Options with a misspelled name are silently ignored.
 
 ## Building images
 

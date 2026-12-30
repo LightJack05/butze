@@ -2,7 +2,7 @@ package cli
 
 // CLI is the root of the command line. Quiet and Verbose apply to all commands.
 type CLI struct {
-	Quiet   bool `short:"q" xor:"verbosity" help:"Hide progress messages and the output of invoked commands (it is still shown if they fail)."`
+	Quiet   bool `short:"q" xor:"verbosity" help:"Hide progress messages and the output of invoked commands."`
 	Verbose bool `short:"v" xor:"verbosity" help:"Show additional debug output."`
 
 	MachineCommonCmds `embed:"" group:"Shortcuts (for 'butze machine ...')"`
@@ -64,7 +64,7 @@ type MachineCreateCmd struct {
 	Cores          int      `help:"Number of CPU Cores to assign to the VM (default: vm_defaults.cpu_cores, 2)."`
 	DataDiskSizeGB int      `help:"GB of space to allocate for the machine's data disk (thin-provisioned, default: vm_defaults.data_disk_size_gb, 10)."`
 	Init           string   `help:"Script to execute once the machine starts up."`
-	DirMounts      []string `short:"m" help:"Directories to mount into the VM, format: <host-path>:<vm-path>[:ro,rw] (default ro)"`
+	DirMounts      []string `short:"m" sep:"none" help:"Directories to mount into the VM, format: <host-path>:<vm-path>[:ro,rw] (default ro)"`
 	Bridge         string   `help:"Host bridge to attach the VM's network interface to (default: vm_defaults.network_bridge, 'virbr0')."`
 }
 
