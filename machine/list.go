@@ -53,8 +53,7 @@ func allVMs() ([]string, error) {
 	return output, nil
 }
 
-// filterVMsByMetadata returns the VMs managed by butze, skipping VMs that can't
-// be checked with a warning.
+// filterVMsByMetadata returns the VMs managed by butze. Errors if a machine can't be checked.
 func filterVMsByMetadata(names []string) ([]string, error) {
 	ourVMs := []string{}
 	for _, name := range names {
