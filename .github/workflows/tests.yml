@@ -1,0 +1,33 @@
+name: Tests
+
+on: [pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: unit
+            packages: -r --skip-package=test .
+          - name: integration
+            packages: ./test/integration
+
+    name: ${{ matrix.name }}
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31.10.6
+        with:
+          nix_path: nixpkgs=channel:nixos-unstable
+
+      # Runs the ginkgo CLI from go.mod, so it always matches the library version.
+      - name: Run tests
+        run: >-
+          nix develop --command go run github.com/onsi/ginkgo/v2/ginkgo
+          -p --randomize-all --keep-going --fail-on-pending --fail-on-empty
+          --github-output ${{ matrix.packages }}
