@@ -1,3 +1,5 @@
+# The version pinned in go.mod, as the CLI has to match the library.
+GINKGO ?= go run github.com/onsi/ginkgo/v2/ginkgo
 GINKGO_FLAGS ?= -p --randomize-all --keep-going
 
 .PHONY: all test test-e2e
@@ -7,8 +9,8 @@ all:
 
 # Unit and integration tests.
 test:
-	ginkgo -r $(GINKGO_FLAGS) --skip-package=test/e2e .
+	$(GINKGO) -r $(GINKGO_FLAGS) --skip-package=test/e2e .
 
 # Tests the compiled binary against real libvirt.
 test-e2e: all
-	ginkgo -r $(GINKGO_FLAGS) ./test/e2e
+	$(GINKGO) -r $(GINKGO_FLAGS) ./test/e2e
