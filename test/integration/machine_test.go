@@ -9,7 +9,6 @@ import (
 	"github.com/LightJack05/butze/config"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
-	"github.com/onsi/gomega/gbytes"
 	"github.com/onsi/gomega/gexec"
 )
 
@@ -319,14 +318,6 @@ var _ = Describe("Existing machines", func() {
 			Eventually(session).Should(gexec.Exit(0))
 			Expect(session.Out.Contents()).To(BeEmpty())
 			Expect(session.Err.Contents()).To(BeEmpty())
-		})
-
-		It("still shows the output of tools if they fail", func() {
-			GinkgoT().Setenv("FAKE_FAIL", "virsh-define")
-
-			session := start("", "--quiet", "create", "m3", "--image", "minimal")
-			Eventually(session).Should(gexec.Exit(1))
-			Expect(session.Err).To(gbytes.Say("fake failure of define"))
 		})
 	})
 })

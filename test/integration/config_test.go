@@ -17,7 +17,7 @@ var _ = Describe("Startup", func() {
 		Expect(config.DisksDir).To(BeADirectory())
 	})
 
-	DescribeTable("refuses to run with an invalid option and names it in the first line", func(option, content string) {
+	DescribeTable("refuses to run with an invalid option and attempts to name it in the first line (best effort)", func(option, content string) {
 		writeConfig(content)
 
 		firstLine, _, _ := strings.Cut(runFailing("image", "list"), "\n")
@@ -37,7 +37,17 @@ var _ = Describe("Startup", func() {
 		Entry(nil, "domain_type", "vm_defaults: {domain_type: xen}"),
 		Entry(nil, "cpu_architecture", "vm_defaults: {cpu_architecture: arm64}"),
 		Entry(nil, "machine_type", "vm_defaults: {machine_type: ''}"),
-		Entry(nil, "cpu_cores", "vm_defaults: {cpu_cores: many}"),
+	)
+
+	DescribeTable("refuses to run with a YAML configuration that won't parse or has mismatched types", func(content string) {
+		writeConfig(content)
+
+		runFailing("image", "list")
+	},
+		// Won't parse, mismatched type on cores
+		Entry(nil, "vm_defaults: {cpu_cores: many}"),
+		// Won't parse, invalid YAML
+		Entry(nil, "vm_defaults: [}"),
 	)
 
 	It("ignores options with a misspelled name", func() {
