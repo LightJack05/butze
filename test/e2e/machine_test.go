@@ -89,8 +89,8 @@ var _ = Describe("Machines", func() {
 		Expect(initLog()).To(Equal("root\nroot\n"))
 	})
 
-	// Only virtiofs translates the owner of files, so only root can be sure to
-	// have write access with 9p.
+	// Only virtiofs translates the owner of files. With 9p, the guest's user only
+	// has access if it happens to have the same ID as the host user, so use root.
 	DescribeTable("can mount host directories", func(name, provider, shell string) {
 		writable := filepath.Join(GinkgoT().TempDir(), "with, comma")
 		readOnly := GinkgoT().TempDir()
@@ -100,8 +100,8 @@ var _ = Describe("Machines", func() {
 		create(name, "--mount-provider", provider, "-m", writable+":/mnt/writable:rw", "-m", readOnly+":/mnt/read-only")
 		run("start", name, "--wait")
 
-		Expect(run("ssh", name, "cat", "/mnt/writable/from-host")).To(Equal("hello guest"))
-		Expect(run("ssh", name, "cat", "/mnt/read-only/from-host")).To(Equal("hello guest"))
+		Expect(run("ssh", name, shell+" 'cat /mnt/writable/from-host'")).To(Equal("hello guest"))
+		Expect(run("ssh", name, shell+" 'cat /mnt/read-only/from-host'")).To(Equal("hello guest"))
 
 		By("writing to the writable mount")
 		run("ssh", name, shell+" 'echo hello host > /mnt/writable/from-guest'")
