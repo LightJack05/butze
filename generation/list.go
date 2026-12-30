@@ -3,6 +3,7 @@
 package generation
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -19,6 +20,10 @@ func List(image string) ([]string, error) {
 	}
 	imageGenerationsDirPath := filepath.Join(config.ImageGenerationsDir, image)
 	imageGenerationsDirEntries, err := os.ReadDir(imageGenerationsDirPath)
+	if errors.Is(err, os.ErrNotExist) {
+		fmt.Fprintf(os.Stderr, "WARNING: Image generations directory for image %q does not exist. (Has the image been built yet?)\n", image)
+		return []string{}, nil
+	}
 	if err != nil {
 		return nil, fmt.Errorf("cannot read image generations dir: %w", err)
 	}
