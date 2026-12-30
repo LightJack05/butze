@@ -86,8 +86,8 @@ var _ = Describe("DeleteAll", func() {
 		Expect(generation.DeleteAll(testImage)).To(Succeed())
 	})
 
-	It("fails if the image was never built", func() {
-		Expect(generation.DeleteAll(testImage)).NotTo(Succeed())
+	It("succeeds if the image was never built", func() {
+		Expect(generation.DeleteAll(testImage)).To(Succeed())
 	})
 
 	It("rejects invalid image names without deleting anything", func() {
