@@ -52,8 +52,8 @@ func (c *MachineCreateCmd) Run() error {
 func createMachine(name string, c *MachineCreateCmd, dirMounts []machine.VMDirectoryMount) error {
 	machineDefinition := &machine.MachineDefinition{
 		Metadata: virsh.MachineMetadata{
-			Image:        c.Image,
-			Generation:   c.Generation,
+			Image:          c.Image,
+			Generation:     c.Generation,
 			RootDiskSizeGB: c.RootDiskSizeGB,
 		},
 		Config: machine.MachineConfig{
