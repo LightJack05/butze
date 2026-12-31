@@ -50,7 +50,7 @@ var _ = BeforeEach(func() {
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", "")
 	t.Setenv("XDG_DATA_HOME", "")
-	config.Setup()
+	Expect(config.Setup()).NotTo(HaveOccurred())
 	Expect(config.ImageGenerationsDir).To(HavePrefix(home))
 
 	bin := t.TempDir()

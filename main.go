@@ -12,9 +12,12 @@ import (
 
 // main loads the config, ensures butze's directories exist and runs the CLI.
 func main() {
-	config.Setup()
+	if err := config.Setup(); err != nil {
+		fmt.Fprintf(os.Stderr, "butze: error: setup failed: %v", err)
+		os.Exit(1)
+	}
 	if err := setup.EnsureSetup(); err != nil {
-		fmt.Printf("butze: %s", err.Error())
+		fmt.Fprintf(os.Stderr, "butze: %s", err.Error())
 		os.Exit(1)
 	}
 	cli.RunCli()
