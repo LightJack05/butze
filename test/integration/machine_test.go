@@ -189,7 +189,7 @@ var _ = Describe("Existing machines", func() {
 		expectBase := func(image, generation string) {
 			GinkgoHelper()
 			Expect(run("list", "--names-only", "--image", image, "--generation", generation)).To(Equal("m1\n"))
-			Expect(os.ReadFile(diskPath("m1", "overlay.qcow2"))).To(BeEquivalentTo("overlay of " + generationDisk(image, generation) + "\n"))
+			Expect(os.ReadFile(diskPath("m1", "overlay.qcow2"))).To(BeEquivalentTo("40G overlay of " + generationDisk(image, generation) + "\n"))
 			Expect(os.ReadFile(diskPath("m1", "data.qcow2"))).To(BeEquivalentTo("precious data"))
 		}
 		expectUnchanged := func() {
@@ -209,7 +209,7 @@ var _ = Describe("Existing machines", func() {
 			run("rebase", "m1", "--no-confirm")
 			run("rebase", "m1", "m2", "--generation", older, "--no-confirm")
 			Expect(run("list", "--names-only", "--generation", older)).To(Equal("m1\nm2\n"))
-			Expect(os.ReadFile(diskPath("m1", "overlay.qcow2"))).To(BeEquivalentTo("overlay of " + generationDisk("minimal", older) + "\n"))
+			Expect(os.ReadFile(diskPath("m1", "overlay.qcow2"))).To(BeEquivalentTo("40G overlay of " + generationDisk("minimal", older) + "\n"))
 		})
 
 		It("can move to another image", func() {

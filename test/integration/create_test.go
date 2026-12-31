@@ -97,7 +97,7 @@ var _ = Describe("butze create", func() {
 		run("create", "m1", "--image", "minimal")
 
 		Expect(run("list", "--no-header")).To(MatchRegexp(`^m1\s+shut off\s+minimal\s+` + newer + `\n$`))
-		Expect(os.ReadFile(diskPath("m1", "overlay.qcow2"))).To(BeEquivalentTo("overlay of " + generationDisk("minimal", newer) + "\n"))
+		Expect(os.ReadFile(diskPath("m1", "overlay.qcow2"))).To(BeEquivalentTo("40G overlay of " + generationDisk("minimal", newer) + "\n"))
 		disks := readDomain("m1").Disks
 		Expect(disks).To(HaveLen(2))
 		Expect(disks[0].Source.File).To(Equal(diskPath("m1", "overlay.qcow2")))
@@ -108,7 +108,7 @@ var _ = Describe("butze create", func() {
 		run("create", "m1", "--image", "minimal", "--generation", older)
 
 		Expect(run("list")).To(ContainSubstring(older))
-		Expect(os.ReadFile(diskPath("m1", "overlay.qcow2"))).To(BeEquivalentTo("overlay of " + generationDisk("minimal", older) + "\n"))
+		Expect(os.ReadFile(diskPath("m1", "overlay.qcow2"))).To(BeEquivalentTo("40G overlay of " + generationDisk("minimal", older) + "\n"))
 	})
 
 	It("does the same as 'butze machine create'", func() {
