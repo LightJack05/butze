@@ -1,0 +1,186 @@
+#compdef butze
+# zsh completion for butze.
+#
+# Commands and flags are listed statically and must be kept in sync with
+# cli/structure.go and completions/butze.bash. Machines, images and generations
+# are queried from butze itself.
+
+# Offers names, leaving out those already on the command line.
+# $1: description, $2...: names
+_butze_names() {
+    local desc=$1 expl
+    local -a names=("${@:2}") used=("${(@)words[1,CURRENT-1]}")
+    _wanted names expl $desc compadd -F used -a names
+}
+
+_butze_machines() {
+    local out
+    out=$(command butze machine list --names-only 2>/dev/null) || return 1
+    _butze_names machine ${(f)out}
+}
+
+_butze_images() {
+    local out expl
+    out=$(command butze image list 2>/dev/null) || return 1
+    _butze_names image ${${(f)out}[2,-1]} # without the header
+}
+
+# $1: image
+_butze_generations_of() {
+    local out
+    local -a generations
+    [[ -n $1 ]] || return 1
+    out=$(command butze generation list "$1" 2>/dev/null) || return 1
+    # "<generation>  <build time>" becomes "<generation>:<build time>"
+    generations=(${${(f)out}[2,-1]/ ##/:})
+    _describe -V generation generations
+}
+
+# Generations of the image given with --image.
+_butze_generations() {
+    _butze_generations_of "${opt_args[--image]}"
+}
+
+# Like _butze_generations, but defaults to the machine's current image.
+_butze_rebase_generations() {
+    local image=${opt_args[--image]} row
+    if [[ -z $image && -n $line[1] ]]; then
+        # The power state may contain spaces, so count columns from the end.
+        for row in ${(f)"$(command butze machine list --no-header 2>/dev/null)"}; do
+            [[ ${${=row}[1]} == $line[1] ]] && image=${${=row}[-2]}
+        done
+    fi
+    _butze_generations_of "$image"
+}
+
+# Generations of the image given as the first argument.
+_butze_delete_generations() {
+    _butze_generations_of "$line[1]"
+}
+
+# Host path of a mount, i.e. the part before the first colon.
+_butze_mount() {
+    [[ $PREFIX == *:* ]] && return 1
+    _files -/ -S ''
+}
+
+# Completes a command, then hands over to _butze_run.
+# $1: group ('' for the root), $2...: commands as 'name:description'
+_butze_group() {
+    local group=$1 context state state_descr line
+    local -a commands=("${@:2}")
+    typeset -A opt_args
+
+    _arguments -s -C $global_flags '1: :->command' '*:: :->args' && return
+    case $state in
+        command) _describe -V command commands ;;
+        args) _butze_run "$group" "$words[1]" ;;
+    esac
+}
+
+# Completes the arguments of a command. $1: group, $2: command
+_butze_run() {
+    local context state state_descr line
+    typeset -A opt_args
+
+    case "$1 $2" in
+        ' machine' | ' machines')
+            _butze_group machine $machine_commands 'console:connect to the serial console' ;;
+        ' image' | ' images')
+            _butze_group image 'list:list images' 'build:build a new generation of an image' ;;
+        ' gen' | ' generation' | ' generations')
+            _butze_group generation 'list:list generations of an image' 'delete:delete a generation' ;;
+
+        'image list')
+            _arguments -s $global_flags ;;
+        'image build')
+            _arguments -s $global_flags '*:image:_butze_images' ;;
+        'generation list')
+            _arguments -s $global_flags '1:image:_butze_images' ;;
+        'generation delete')
+            _arguments -s $global_flags \
+                '--no-confirm[do not ask for confirmation]' \
+                '(--unused 2)--all[delete all generations of the image]' \
+                '(--all 2)--unused[delete all unused generations of the image]' \
+                '1:image:_butze_images' \
+                '2:generation:_butze_delete_generations' ;;
+
+        # The machine commands exist both at the root and below 'machine'.
+        *' create')
+            _arguments -s $global_flags \
+                '--image=[image to use]:image:_butze_images' \
+                '--generation=[generation to use]:generation:_butze_generations' \
+                '--hypervisor=[hypervisor to use]:hypervisor:(kvm hvf qemu)' \
+                '--mount-provider=[mount provider to use]:mount provider:(virtiofs 9p)' \
+                '--memory-mb=[RAM in MB]:MB: ' \
+                '--cores=[number of CPU cores]:cores: ' \
+                '--data-disk-size-gb=[data disk size in GB]:GB: ' \
+                '--root-disk-size-gb=[root disk size in GB]:GB: ' \
+                '--init=[script to execute once the machine starts]:script: ' \
+                '*'{-m+,--dir-mounts=}'[directory to mount]:<host-path>\:<vm-path>[\:ro,rw]:_butze_mount' \
+                '--bridge=[host bridge to attach to]:bridge: ' \
+                '*:name: ' ;;
+        *' delete' | *' rm')
+            _arguments -s $global_flags \
+                '(-f --force)'{-f,--force}'[force stop the machine first]' \
+                '*:machine:_butze_machines' ;;
+        *' rebase')
+            _arguments -s $global_flags \
+                '--image=[new base image]:image:_butze_images' \
+                '--generation=[generation to rebase onto]:generation:_butze_rebase_generations' \
+                '--no-confirm[do not ask for confirmation]' \
+                '*:machine:_butze_machines' ;;
+        *' start')
+            _arguments -s $global_flags \
+                '--wait[wait until the machine is ready]' \
+                '*:machine:_butze_machines' ;;
+        *' stop')
+            _arguments -s $global_flags \
+                '(-f --force)'{-f,--force}'[kill the machine immediately]' \
+                '*:machine:_butze_machines' ;;
+        *' list' | *' ls')
+            _arguments -s $global_flags \
+                '--no-header[omit the header]' \
+                '--image=[filter by image]:image:_butze_images' \
+                '--generation=[filter by generation]:generation:_butze_generations' \
+                '--power-state=[filter by power state]:power state:(on off)' \
+                '--names-only[only print names]' ;;
+        *' ssh')
+            # Everything after the machine name is passed to ssh.
+            _arguments -s $global_flags \
+                '--user=[user to connect as]:user: ' \
+                '1:machine:_butze_machines' \
+                '*:: : ' ;;
+        'machine console')
+            _arguments -s $global_flags '1:machine:_butze_machines' ;;
+    esac
+}
+
+_butze() {
+    local curcontext=$curcontext
+    local -a global_flags=(
+        '(-h --help)'{-h,--help}'[show help]'
+        '(-q --quiet -v --verbose)'{-q,--quiet}'[hide progress messages]'
+        '(-q --quiet -v --verbose)'{-v,--verbose}'[show debug output]'
+    )
+    local -a machine_commands=(
+        'create:create machines'
+        {delete,rm}':delete machines'
+        'rebase:rebase machines onto a new base image'
+        'start:start machines'
+        'stop:stop machines'
+        {list,ls}':list machines'
+        'ssh:connect to a machine via SSH'
+    )
+    _butze_group '' $machine_commands \
+        'machine:manage machines' \
+        'image:manage image configurations' \
+        'generation:manage image generations'
+}
+
+# Works both autoloaded from fpath and sourced directly.
+if [[ $funcstack[1] == _butze ]]; then
+    _butze "$@"
+else
+    compdef _butze butze
+fi

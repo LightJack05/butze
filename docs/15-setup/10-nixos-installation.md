@@ -68,6 +68,18 @@ Apply the configuration:
 sudo nixos-rebuild switch --flake .#my-host
 ```
 
+## Shell completions
+
+The package includes completions for bash and zsh, which also complete the names of your machines, images and generations.
+
+For bash, they work out of the box. For zsh, enable the shell in your configuration, which also sets up its completion system:
+
+```nix title="butze-host.nix"
+programs.zsh.enable = true;
+```
+
+Open a new shell after applying the configuration, type `butze ` and press ++tab++ to try it out.
+
 ## Enable the network
 
 By default, machines connect to the bridge `virbr0`, which belongs to libvirt's `default` network. Start this network, and have it start on every boot:

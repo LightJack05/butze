@@ -8,6 +8,7 @@
 {
     lib,
     buildGoModule,
+    installShellFiles,
     version ? "0.0.0-unstable",
 }:
 buildGoModule {
@@ -21,6 +22,7 @@ buildGoModule {
             ../../go.sum
             ../../LICENSE
             ../../LICENSES
+            ../../completions
             (lib.fileset.fileFilter (file: file.hasExt "go" || file.hasExt "gotmpl") ../..)
         ];
     };
@@ -33,7 +35,12 @@ buildGoModule {
         "-w"
     ];
 
+    nativeBuildInputs = [ installShellFiles ];
+
     postInstall = ''
+        installShellCompletion --cmd butze \
+            --bash completions/butze.bash \
+            --zsh completions/_butze
         install -Dm644 LICENSE -t $out/share/licenses/butze
         cp -r LICENSES $out/share/licenses/butze/third-party
     '';

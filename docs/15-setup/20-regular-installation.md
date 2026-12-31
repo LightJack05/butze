@@ -129,6 +129,69 @@ Butze needs one of the following to build images:
 
     The binary is placed in `~/go/bin` by default. Make sure that this directory is in your `PATH`.
 
+## Set up shell completions
+
+Butze comes with completions for bash and zsh. They complete commands and flags, as well as the names of your machines, images and generations.
+
+=== "Arch Linux"
+
+    The package installs the completions for both shells.
+
+    For bash, they are loaded by the `bash-completion` package, so install it if you do not have it yet:
+
+    ```sh
+    sudo pacman -S --needed bash-completion
+    ```
+
+=== "Nix"
+
+    The package installs the completions into your Nix profile.
+
+    For bash, they are loaded by `bash-completion`, which you have to install using your distribution's package manager.
+
+    For zsh, add the profile's completions to your `~/.zshrc`, **before** the line that runs `compinit`:
+
+    ```sh title="~/.zshrc"
+    fpath=(~/.nix-profile/share/zsh/site-functions $fpath)
+    ```
+
+=== "Go"
+
+    `go install` only installs the binary, so download the completions yourself.
+
+    For bash, version 4 or newer and the `bash-completion` package are required:
+
+    ```sh
+    mkdir -p ~/.local/share/bash-completion/completions
+    curl -fL -o ~/.local/share/bash-completion/completions/butze \
+        https://raw.githubusercontent.com/LightJack05/butze/main/completions/butze.bash
+    ```
+
+    For zsh:
+
+    ```sh
+    mkdir -p ~/.local/share/zsh/site-functions
+    curl -fL -o ~/.local/share/zsh/site-functions/_butze \
+        https://raw.githubusercontent.com/LightJack05/butze/main/completions/_butze
+    ```
+
+    Then add the directory to your `~/.zshrc`, **before** the line that runs `compinit`:
+
+    ```sh title="~/.zshrc"
+    fpath=(~/.local/share/zsh/site-functions $fpath)
+    ```
+
+    Repeat the download when you update Butze, so that the completions match the installed version.
+
+Zsh only loads completions if its completion system is enabled. Many zsh configurations and frameworks already do this. If yours does not, add this to your `~/.zshrc`:
+
+```sh title="~/.zshrc"
+autoload -Uz compinit
+compinit
+```
+
+Open a new shell, type `butze ` and press ++tab++ to try it out.
+
 ## Verify the installation
 
 Check that the network is active:
@@ -158,6 +221,12 @@ A machine does not start, and the error mentions the bridge
 
 A machine with directory mounts does not start
 :   Check that `virtiofsd` is installed, and that your libvirt version is recent enough.
+
+Pressing tab does not complete anything after `butze`
+:   Open a new shell first. For bash, check that `bash-completion` is installed and loaded by your `~/.bashrc`. For zsh, check that `compinit` runs after any change to `fpath`. If it still does not work, delete zsh's completion cache with `rm ~/.zcompdump*` and open another shell.
+
+Completion works for commands, but not for machines, images or generations
+:   The completions get these names from Butze and hide any errors. Run `butze list` or `butze image list` to see what is wrong.
 
 An image build fails because of an experimental feature
 :   Enable flakes as described in [Install a build tool](#install-a-build-tool).

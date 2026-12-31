@@ -22,6 +22,7 @@ optdepends=(
   'podman: build images in a container'
   'docker: build images in a container'
   'openssh: butze machine ssh'
+  'bash-completion: completions for bash'
 )
 provides=("$_pkgname")
 conflicts=("$_pkgname")
@@ -60,6 +61,8 @@ build() {
 package() {
   cd "$_pkgname"
   install -Dm755 "$_pkgname" -t "$pkgdir/usr/bin"
+  install -Dm644 completions/butze.bash "$pkgdir/usr/share/bash-completion/completions/$_pkgname"
+  install -Dm644 completions/_butze -t "$pkgdir/usr/share/zsh/site-functions"
   install -Dm644 README.md -t "$pkgdir/usr/share/doc/$_pkgname"
   install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
   cp -r LICENSES "$pkgdir/usr/share/licenses/$pkgname/third-party"
