@@ -11,14 +11,19 @@ import (
 )
 
 var _ = Describe("Machine names", func() {
-	It("may contain letters, digits, '.', '_' and '-'", func() {
-		for _, name := range []string{"my-machine", "Dev_1.2", "1", "a"} {
+	It("may contain letters, digits, '.', '_' and '-', and must start with letter", func() {
+		for _, name := range []string{"my-machine", "Dev_1.2", "a"} {
 			Expect(machine.ValidateMachineName(name)).To(Succeed(), "name %q", name)
 		}
 	})
 
 	It("must not contain anything else, or start with a symbol", func() {
 		for _, name := range []string{"", ".", "..", "-flag", "_a", "a/b", "../a", "a b", "a<b", "a\n", "ä"} {
+			Expect(machine.ValidateMachineName(name)).NotTo(Succeed(), "name %q", name)
+		}
+	})
+	It("may not start with a digit, underscore or dash", func() {
+		for _, name := range []string{"1", "1a", "25", "-a", "_a", "64ab"} {
 			Expect(machine.ValidateMachineName(name)).NotTo(Succeed(), "name %q", name)
 		}
 	})
