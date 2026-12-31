@@ -62,7 +62,12 @@ case "$*" in
 	echo "$8" > "$name/metadata"
 	;;
 "domstate $name")
-	echo "$state"
+	# The real virsh translates the state, depending on the locale.
+	case "${LC_ALL:-${LC_MESSAGES:-$LANG}}:$state" in
+	de_*:running) echo "laufend" ;;
+	de_*:"shut off") echo "ausgeschaltet" ;;
+	*) echo "$state" ;;
+	esac
 	echo
 	;;
 "domifaddr --source agent $name")

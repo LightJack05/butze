@@ -96,6 +96,20 @@ var _ = Describe("Existing machines", func() {
 		})
 	})
 
+	// Regression test for #58: virsh translates the power state.
+	It("can be managed if the user's language is not English", func() {
+		GinkgoT().Setenv("LC_ALL", "de_DE.UTF-8")
+
+		run("start", "m1")
+		Expect(run("list", "--names-only", "--power-state", "on")).To(Equal("m1\n"))
+		Expect(run("list", "--names-only", "--power-state", "off")).To(Equal("m2\n"))
+
+		run("stop", "m1")
+		run("rebase", "m1", "--no-confirm")
+		run("delete", "m1")
+		Expect(run("list", "--names-only")).To(Equal("m2\n"))
+	})
+
 	Describe("butze start", func() {
 		It("starts all given machines", func() {
 			run("start", "m1", "m2")
