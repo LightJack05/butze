@@ -43,7 +43,7 @@ func Rebase(machineName, imageName, generationName string) error {
 		return fmt.Errorf("unable to perform rebase: %w", err)
 	}
 
-	err = SetMetadataFromStruct(machineName, &virsh.MachineMetadata{Image: imageName, Generation: generationName})
+	err = SetMetadataFromStruct(machineName, &virsh.MachineMetadata{Image: imageName, Generation: generationName, RootDiskSizeGB: state.Metadata.RootDiskSizeGB})
 	if err != nil {
 		return fmt.Errorf("unable to update machine metadata (list may report incorrect generations or images): %w", err)
 	}
