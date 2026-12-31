@@ -3,6 +3,7 @@ package config
 
 import (
 	_ "embed"
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -54,28 +55,33 @@ const (
 
 // Setup resolves the paths and loads the config file. It must run before
 // anything else uses this package.
-func Setup() {
-	setupDirs()
-	loadConfig()
+func Setup() error {
+	if err := setupDirs(); err != nil {
+		return fmt.Errorf("unable to create required directories: %w", err)
+	}
+	if err := loadConfig(); err != nil {
+		return fmt.Errorf("unable to load configuration: %w", err)
+	}
+	return nil
 }
 
 // setupDirs resolves the config and data directories of the current user.
-func setupDirs() {
+func setupDirs() error {
 	var err error
 	HomeDir, err = os.UserHomeDir()
 	if err != nil {
-		panic(err)
+		return err
 	}
 
 	configDir, err := os.UserConfigDir()
 	if err != nil {
-		panic(err)
+		return err
 	}
 	ConfigDir = filepath.Join(configDir, AppName)
 
 	dataDir, err := userDataDir(HomeDir)
 	if err != nil {
-		panic(err)
+		return err
 	}
 	DataDir = filepath.Join(dataDir, AppName)
 
@@ -83,6 +89,7 @@ func setupDirs() {
 	ImageGenerationsDir = filepath.Join(DataDir, imageGenerationsSubDir)
 	DisksDir = filepath.Join(DataDir, disksSubDir)
 	configFilePath = filepath.Join(ConfigDir, configFileName)
+	return nil
 }
 
 // userDataDir returns the base data directory: XDG_DATA_HOME or ~/.local/share

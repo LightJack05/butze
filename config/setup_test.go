@@ -28,7 +28,7 @@ var _ = Describe("Setup", func() {
 		})
 
 		It("uses the documented locations below the home directory", func() {
-			config.Setup()
+			Expect(config.Setup()).NotTo(HaveOccurred())
 
 			Expect(config.ImagesDir).To(Equal(filepath.Join(home, ".config/butze/images")))
 			Expect(config.ImageGenerationsDir).To(Equal(filepath.Join(home, ".local/share/butze/imageGenerations")))
@@ -76,7 +76,7 @@ var _ = Describe("Setup", func() {
 		})
 
 		It("has the documented platform-specific defaults", func() {
-			config.Setup()
+			Expect(config.Setup()).NotTo(HaveOccurred())
 
 			d := config.CurrentConfig.VMDefaults
 			switch runtime.GOOS {
