@@ -30,5 +30,6 @@ func ExecDirectOutput(forwardErrorOutput bool, argv ...string) ([]byte, error) {
 	if forwardErrorOutput {
 		cmd.Stdin = os.Stdin
 	}
+	cmd.Env = append(os.Environ(), "LC_ALL=C")
 	return util.OutputCmd(cmd, forwardErrorOutput)
 }
