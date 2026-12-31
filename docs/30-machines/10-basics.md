@@ -87,6 +87,9 @@ The IDs can be changed with `mount_uid` and `mount_gid` in the [configuration](.
 
 ## Running a script on first boot
 
+> [!CAUTION]
+> The contents of the script are included in the commandline, and therefore may be read by other users on the system. Ensure you do not put credentials inline!
+
 Use `--init` to pass a script that sets up the machine. The flag takes the script itself, so use `cat` to pass a file:
 
 ```sh
