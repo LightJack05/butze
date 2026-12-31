@@ -111,6 +111,17 @@ var _ = Describe("butze create", func() {
 		Expect(os.ReadFile(diskPath("m1", "overlay.qcow2"))).To(BeEquivalentTo("40G overlay of " + generationDisk("minimal", older) + "\n"))
 	})
 
+	It("creates the overlay with the specified size when given explicitly", func() {
+		run("create", "m1", "--image", "minimal", "--root-disk-size-gb", "60")
+
+		Expect(os.ReadFile(diskPath("m1", "overlay.qcow2"))).To(BeEquivalentTo("60G overlay of " + generationDisk("minimal", newer) + "\n"))
+	})
+
+	It("refuses to create a machine with <20GB root storage", func() {
+		runFailing("create", "m1", "--image", "minimal", "--root-disk-size-gb", "10")
+		expectNothingCreated("m1")
+	})
+
 	It("does the same as 'butze machine create'", func() {
 		run("machine", "create", "m1", "--image", "minimal")
 		Expect(run("list", "--names-only")).To(Equal("m1\n"))
@@ -132,11 +143,12 @@ vm_defaults:
   cpu_cores: 3
   memory_mb: 4096
   data_disk_size_gb: 20
+  root_disk_size_gb: 70
   network_bridge: br0
   domain_type: qemu
 `)
 		run("create", "configured")
-		run("create", "flags", "--cores", "5", "--memory-mb", "1024", "--data-disk-size-gb", "7", "--bridge", "br1", "--hypervisor", "kvm")
+		run("create", "flags", "--cores", "5", "--memory-mb", "1024", "--data-disk-size-gb", "7", "--root-disk-size-gb", "30", "--bridge", "br1", "--hypervisor", "kvm")
 
 		d := readDomain("configured")
 		Expect(d.CPUs).To(Equal(3))
@@ -144,6 +156,7 @@ vm_defaults:
 		Expect(d.Interface.Source.Bridge).To(Equal("br0"))
 		Expect(d.Type).To(Equal("qemu"))
 		Expect(os.ReadFile(diskPath("configured", "data.qcow2"))).To(BeEquivalentTo("empty disk of 20G\n"))
+		Expect(os.ReadFile(diskPath("configured", "overlay.qcow2"))).To(BeEquivalentTo("70G overlay of " + generationDisk("minimal", newer) + "\n"))
 
 		d = readDomain("flags")
 		Expect(d.CPUs).To(Equal(5))
@@ -151,6 +164,7 @@ vm_defaults:
 		Expect(d.Interface.Source.Bridge).To(Equal("br1"))
 		Expect(d.Type).To(Equal("kvm"))
 		Expect(os.ReadFile(diskPath("flags", "data.qcow2"))).To(BeEquivalentTo("empty disk of 7G\n"))
+		Expect(os.ReadFile(diskPath("flags", "overlay.qcow2"))).To(BeEquivalentTo("30G overlay of " + generationDisk("minimal", newer) + "\n"))
 	})
 
 	It("passes the init script to the machine unchanged", func() {
