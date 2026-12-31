@@ -103,6 +103,7 @@ type VMDefaults struct {
 	CPUCores       int64         `yaml:"cpu_cores"`
 	MemoryMB       int64         `yaml:"memory_mb"`
 	DataDiskSizeGB int64         `yaml:"data_disk_size_gb"`
+	RootDiskSizeGB int64         `yaml:"root_disk_size_gb"`
 	DirMounts      []string      `yaml:"dir_mounts"`
 	// Guest UID/GID that owns directory mounts (virtiofs only).
 	MountUID int64 `yaml:"mount_uid"`
@@ -128,6 +129,7 @@ func NewConfig() *Config {
 			CPUCores:        2,
 			MemoryMB:        2048,
 			DataDiskSizeGB:  10,
+			RootDiskSizeGB:  40,
 			DirMounts:       nil,
 			MountUID:        1000,
 			MountGID:        1000,

@@ -7,6 +7,7 @@ const (
 
 // MachineMetadata is butze's metadata, stored in a machine's domain XML.
 type MachineMetadata struct {
-	Image      string `xml:"image"`
-	Generation string `xml:"generation"`
+	Image          string `xml:"image"`
+	Generation     string `xml:"generation"`
+	RootDiskSizeGB int    `xml:"rootDiskSizeGB"`
 }

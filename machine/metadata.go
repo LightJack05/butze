@@ -13,6 +13,7 @@ const machineMetadataTemplate = `
     <vm>
 		<image>{{ .Image }}</image>
 		<generation>{{ .Generation }}</generation>
+		<rootDiskSizeGB>{{ .RootDiskSizeGB }}</rootDiskSizeGB>
 	</vm>
 `
 
