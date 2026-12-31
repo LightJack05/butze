@@ -103,7 +103,7 @@ while [ "${1#-}" != "$1" ]; do
 done
 if [ -n "$backing" ]; then
 	[ -f "$backing" ] || exit 1
-	echo "overlay of $backing" > "$1"
+	echo "$2 overlay of $backing" > "$1"
 else
 	echo "empty disk of $2" > "$1"
 fi

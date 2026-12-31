@@ -17,7 +17,7 @@ import (
 
 var _ = Describe("Machines", func() {
 	It("can be created, started, used, stopped and deleted", func() {
-		create("life", "--cores", "3", "--memory-mb", "1536", "--data-disk-size-gb", "4")
+		create("life", "--cores", "3", "--memory-mb", "1536", "--data-disk-size-gb", "4", "--root-disk-size-gb", "50")
 		Expect(run("list")).To(MatchRegexp(`(?m)^life +shut off +first +\d+$`))
 
 		By("starting it")
@@ -36,7 +36,13 @@ var _ = Describe("Machines", func() {
 		By("refusing to delete or rebase it while it is running")
 		runFailing("delete", "life")
 		runFailing("rebase", "life", "--no-confirm")
+		By("checking the hostname")
 		Expect(run("ssh", "life", "hostname")).To(Equal("life\n"))
+		By("Ensuring the root disk size was applied and the partition is grown")
+		// (?m) enabled multi-line matching for ^
+		Expect(run("ssh", "life", "lsblk -n -o NAME,SIZE,TYPE")).To(MatchRegexp("(?m)^ *vda +50G +disk"))
+		Expect(run("ssh", "life", "lsblk -n -o NAME,SIZE,TYPE")).To(MatchRegexp(`(?m)^.*vda\d +4\d(\.\d+)?G +part`))
+		
 
 		By("stopping it")
 		stop("life")

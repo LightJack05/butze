@@ -4,6 +4,7 @@ package qemuimg
 import (
 	"fmt"
 	"os/exec"
+	"strconv"
 
 	"github.com/LightJack05/butze/util"
 )
@@ -18,8 +19,8 @@ type QemuImageFormat string
 
 // CreateOverlayDisk creates a disk at path that only stores the changes on top
 // of backingPath.
-func CreateOverlayDisk(path, backingPath string, format, backingFormat QemuImageFormat) error {
-	cmd := newQemuImgCommand("create", "-f", string(format), "-b", backingPath, "-F", string(backingFormat), path)
+func CreateOverlayDisk(path, backingPath string, format, backingFormat QemuImageFormat, size int) error {
+	cmd := newQemuImgCommand("create", "-f", string(format), "-b", backingPath, "-F", string(backingFormat), path, strconv.Itoa(int(size))+"G")
 	if err := util.RunCmd(cmd, true, true); err != nil {
 		return fmt.Errorf("qemu-img failed (see output above for details): %w", err)
 	}

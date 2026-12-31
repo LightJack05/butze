@@ -38,12 +38,12 @@ func Rebase(machineName, imageName, generationName string) error {
 		return fmt.Errorf("%q/%q: generation does not exist for image.", imageName, generationName)
 	}
 
-	err = doRebase(machineName, imageName, generationName)
+	err = doRebase(machineName, imageName, generationName, state.Metadata.RootDiskSizeGB)
 	if err != nil {
 		return fmt.Errorf("unable to perform rebase: %w", err)
 	}
 
-	err = SetMetadataFromStruct(machineName, &virsh.MachineMetadata{Image: imageName, Generation: generationName})
+	err = SetMetadataFromStruct(machineName, &virsh.MachineMetadata{Image: imageName, Generation: generationName, RootDiskSizeGB: state.Metadata.RootDiskSizeGB})
 	if err != nil {
 		return fmt.Errorf("unable to update machine metadata (list may report incorrect generations or images): %w", err)
 	}
@@ -55,12 +55,12 @@ func Rebase(machineName, imageName, generationName string) error {
 
 // doRebase replaces the machine's overlay with a new one on top of the given
 // generation.
-func doRebase(machineName, imageName, generationName string) error {
+func doRebase(machineName, imageName, generationName string, rootOverlaySize int) error {
 	overlayPath := GetMachineOverlayPath(machineName)
 	// Create the new overlay next to the old one and rename it over it, so a
 	// failure at any point leaves the machine with its old, working overlay.
 	newOverlayPath := overlayPath + ".new"
-	err := qemuimg.CreateOverlayDisk(newOverlayPath, images.GetMachineBackingPath(imageName, generationName), qemuimg.QemuImageFormatQCOW2, qemuimg.QemuImageFormatQCOW2)
+	err := qemuimg.CreateOverlayDisk(newOverlayPath, images.GetMachineBackingPath(imageName, generationName), qemuimg.QemuImageFormatQCOW2, qemuimg.QemuImageFormatQCOW2, rootOverlaySize)
 	if err != nil {
 		if rmErr := os.Remove(newOverlayPath); rmErr != nil && !errors.Is(rmErr, fs.ErrNotExist) {
 			err = fmt.Errorf("%w (additionally, failed to remove %s: %w)", err, newOverlayPath, rmErr)

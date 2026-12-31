@@ -37,6 +37,7 @@ type MachineConfig struct {
 	OverlayDiskPath string
 	DataDiskPath    string
 	DataDiskSizeGB  int64
+	RootDiskSizeGB  int64
 	Init            string
 	MountProvider   config.MountProvider
 	DirMounts       []VMDirectoryMount

@@ -79,6 +79,9 @@ func validateVMDefaults(d *VMDefaults) {
 	if err := ValidatePositive(d.DataDiskSizeGB); err != nil {
 		panic(fmt.Errorf("invalid config value for 'vm_defaults.data_disk_size_gb': %w", err))
 	}
+	if d.RootDiskSizeGB < 20 {
+		panic(fmt.Errorf("root_disk_size_gb may not be less than 20, as it may be too small to hold the build closure."))
+	}
 	if err := ValidateNetworkBridge(d.NetworkBridge); err != nil {
 		panic(fmt.Errorf("invalid config value for 'vm_defaults.network_bridge': %w", err))
 	}

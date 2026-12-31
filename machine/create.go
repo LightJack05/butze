@@ -105,7 +105,7 @@ func createMachineDirs(machine *MachineConfig) error {
 // createMachineDisks creates the overlay disk on top of the image generation
 // and the empty data disk.
 func createMachineDisks(machine *MachineConfig) error {
-	if err := qemuimg.CreateOverlayDisk(machine.OverlayDiskPath, machine.BackingDiskPath, qemuimg.QemuImageFormatQCOW2, qemuimg.QemuImageFormatQCOW2); err != nil {
+	if err := qemuimg.CreateOverlayDisk(machine.OverlayDiskPath, machine.BackingDiskPath, qemuimg.QemuImageFormatQCOW2, qemuimg.QemuImageFormatQCOW2, int(machine.RootDiskSizeGB)); err != nil {
 		return fmt.Errorf("unable to create overlay disk: %w", err)
 	}
 	if err := qemuimg.CreateDisk(machine.DataDiskPath, fmt.Sprintf("%dG", machine.DataDiskSizeGB), qemuimg.QemuImageFormatQCOW2); err != nil {

@@ -63,6 +63,7 @@ type MachineCreateCmd struct {
 	MemoryMB       int      `help:"MB of RAM to assign to the VM (default: vm_defaults.memory_mb, 2048)."`
 	Cores          int      `help:"Number of CPU Cores to assign to the VM (default: vm_defaults.cpu_cores, 2)."`
 	DataDiskSizeGB int      `help:"GB of space to allocate for the machine's data disk (thin-provisioned, default: vm_defaults.data_disk_size_gb, 10)."`
+	RootDiskSizeGB int      `help:"GB of space to allocate for the machine's root disk (thin-provisioned, default: vm_defaults.root_disk_size_gb, 40)"`
 	Init           string   `help:"Script to execute once the machine starts up."`
 	DirMounts      []string `short:"m" sep:"none" help:"Directories to mount into the VM, format: <host-path>:<vm-path>[:ro,rw] (default ro)"`
 	Bridge         string   `help:"Host bridge to attach the VM's network interface to (default: vm_defaults.network_bridge, 'virbr0')."`

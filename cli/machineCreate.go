@@ -52,8 +52,9 @@ func (c *MachineCreateCmd) Run() error {
 func createMachine(name string, c *MachineCreateCmd, dirMounts []machine.VMDirectoryMount) error {
 	machineDefinition := &machine.MachineDefinition{
 		Metadata: virsh.MachineMetadata{
-			Image:      c.Image,
-			Generation: c.Generation,
+			Image:          c.Image,
+			Generation:     c.Generation,
+			RootDiskSizeGB: c.RootDiskSizeGB,
 		},
 		Config: machine.MachineConfig{
 			DomainType:      config.DomainType(c.Hypervisor),
@@ -66,6 +67,7 @@ func createMachine(name string, c *MachineCreateCmd, dirMounts []machine.VMDirec
 			OverlayDiskPath: machine.GetMachineOverlayPath(name),
 			DataDiskPath:    machine.GetMachineDataDiskPath(name),
 			DataDiskSizeGB:  int64(c.DataDiskSizeGB),
+			RootDiskSizeGB:  int64(c.RootDiskSizeGB),
 			Init:            base64.StdEncoding.EncodeToString([]byte(c.Init)),
 			MountProvider:   config.MountProvider(c.MountProvider),
 			DirMounts:       dirMounts,
@@ -144,6 +146,9 @@ func fillRequestDefaults(c *MachineCreateCmd) error {
 	if c.DataDiskSizeGB == 0 {
 		c.DataDiskSizeGB = int(defaults.DataDiskSizeGB)
 	}
+	if c.RootDiskSizeGB == 0 {
+		c.RootDiskSizeGB = int(defaults.RootDiskSizeGB)
+	}
 	if c.Cores == 0 {
 		c.Cores = int(defaults.CPUCores)
 	}
@@ -187,6 +192,9 @@ func validateRequest(c *MachineCreateCmd) error {
 	}
 	if err := config.ValidatePositive(int64(c.DataDiskSizeGB)); err != nil {
 		return fmt.Errorf("invalid value for --data-disk-size-gb: %w", err)
+	}
+	if c.RootDiskSizeGB < 20 {
+		return fmt.Errorf("invalid value for --root-disk-size-gb: cannot be less than 20.")
 	}
 	if err := config.ValidateNetworkBridge(c.Bridge); err != nil {
 		return fmt.Errorf("invalid value for --bridge: %w", err)

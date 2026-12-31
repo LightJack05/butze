@@ -10,9 +10,9 @@
     boot.loader.timeout = 0;
 
     # Size of the root disk in the VM.
-    # Override with mkForce if needed. Should be enough for most users.
-    virtualisation.diskSize = 20480;
-    boot.growPartition = false;
+    # Automatically determined by closure size. Override with mkForce if needed.
+    virtualisation.diskSize = "auto";
+    boot.growPartition = true;
 
     # Filesystems of a typical Butze VM
     fileSystems."/" = {
