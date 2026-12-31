@@ -118,6 +118,7 @@ vm_defaults:
   cpu_cores: 3
   memory_mb: 4096
   data_disk_size_gb: 20
+  root_disk_size_gb: 50
   dir_mounts: ["/a:/b:rw"]
   mount_provider: 9p
   mount_uid: 1001
@@ -141,6 +142,7 @@ i_know_what_im_doing_config:
 					CPUCores:        3,
 					MemoryMB:        4096,
 					DataDiskSizeGB:  20,
+					RootDiskSizeGB:  50,
 					DirMounts:       []string{"/a:/b:rw"},
 					MountProvider:   "9p",
 					MountUID:        1001,
